@@ -1,5 +1,5 @@
 /*!
- * Chart.js v4.6.1
+ * Chart.js v4.6.2
  * https://www.chartjs.org
  * (c) 2026 Chart.js Contributors
  * Released under the MIT License
@@ -228,6 +228,13 @@
       return p.apply(e, t);
     } : p;
   }
+  function _taggedTemplateLiteral(e, t) {
+    return t || (t = e.slice(0)), Object.freeze(Object.defineProperties(e, {
+      raw: {
+        value: Object.freeze(t)
+      }
+    }));
+  }
   function _toConsumableArray(r) {
     return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray$1(r) || _nonIterableSpread();
   }
@@ -262,30 +269,42 @@
     }
   }
 
+  var _templateObject, _templateObject2;
   /*!
-   * @kurkle/color v0.3.2
+   * @kurkle/color v0.6.6
    * https://github.com/kurkle/color#readme
-   * (c) 2023 Jukka Kurkela
+   * (c) 2026 Jukka Kurkela
    * Released under the MIT License
    */
-  function round(v) {
-    return v + 0.5 | 0;
+
+  // src/byte.ts
+  function round(value) {
+    return value + 0.5 | 0;
   }
-  var lim = function lim(v, l, h) {
-    return Math.max(Math.min(v, h), l);
+  var lim = function lim(value, min, max) {
+    return Math.max(Math.min(value, max), min);
   };
-  function p2b(v) {
-    return lim(round(v * 2.55), 0, 255);
+  function p2b(percent) {
+    return lim(round(percent * 255 / 100), 0, 255);
   }
-  function n2b(v) {
-    return lim(round(v * 255), 0, 255);
+  function n2b(ratio) {
+    return lim(round(ratio * 255), 0, 255);
   }
-  function b2n(v) {
-    return lim(round(v / 2.55) / 100, 0, 1);
+  function b2n(_byte2) {
+    return lim(round(_byte2 / 2.55) / 100, 0, 1);
   }
-  function n2p(v) {
-    return lim(round(v * 100), 0, 100);
+  function n2p(ratio) {
+    return lim(round(ratio * 100), 0, 100);
   }
+  function parseAlpha(value, percent) {
+    if (value === void 0) {
+      return 255;
+    }
+    var v = value === "none" ? 0 : +value;
+    return percent ? p2b(v) : n2b(v);
+  }
+
+  // src/hex.ts
   var map$1 = {
     0: 0,
     1: 1,
@@ -298,61 +317,63 @@
     8: 8,
     9: 9,
     A: 10,
-    B: 11,
-    C: 12,
-    D: 13,
-    E: 14,
-    F: 15,
     a: 10,
+    B: 11,
     b: 11,
+    C: 12,
     c: 12,
+    D: 13,
     d: 13,
+    E: 14,
     e: 14,
+    F: 15,
     f: 15
   };
-  var hex = _toConsumableArray('0123456789ABCDEF');
+  var hex = _toConsumableArray("0123456789ABCDEF");
   var h1 = function h1(b) {
-    return hex[b & 0xF];
+    return hex[b & 15];
   };
   var h2 = function h2(b) {
-    return hex[(b & 0xF0) >> 4] + hex[b & 0xF];
+    return hex[(b & 240) >> 4] + hex[b & 15];
   };
   var eq = function eq(b) {
-    return (b & 0xF0) >> 4 === (b & 0xF);
+    return (b & 240) >> 4 === (b & 15);
   };
   var isShort = function isShort(v) {
     return eq(v.r) && eq(v.g) && eq(v.b) && eq(v.a);
   };
   function hexParse(str) {
-    var len = str.length;
-    var ret;
-    if (str[0] === '#') {
-      if (len === 4 || len === 5) {
-        ret = {
-          r: 255 & map$1[str[1]] * 17,
-          g: 255 & map$1[str[2]] * 17,
-          b: 255 & map$1[str[3]] * 17,
-          a: len === 5 ? map$1[str[4]] * 17 : 255
-        };
-      } else if (len === 7 || len === 9) {
-        ret = {
-          r: map$1[str[1]] << 4 | map$1[str[2]],
-          g: map$1[str[3]] << 4 | map$1[str[4]],
-          b: map$1[str[5]] << 4 | map$1[str[6]],
-          a: len === 9 ? map$1[str[7]] << 4 | map$1[str[8]] : 255
-        };
-      }
+    if (str[0] !== "#") {
+      return;
     }
-    return ret;
+    var len = str.length;
+    if (len === 4 || len === 5) {
+      return {
+        a: len === 5 ? map$1[str[4]] << 4 | map$1[str[4]] : 255,
+        b: map$1[str[3]] << 4 | map$1[str[3]],
+        g: map$1[str[2]] << 4 | map$1[str[2]],
+        r: map$1[str[1]] << 4 | map$1[str[1]]
+      };
+    }
+    if (len === 7 || len === 9) {
+      return {
+        a: len === 9 ? map$1[str[7]] << 4 | map$1[str[8]] : 255,
+        b: map$1[str[5]] << 4 | map$1[str[6]],
+        g: map$1[str[3]] << 4 | map$1[str[4]],
+        r: map$1[str[1]] << 4 | map$1[str[2]]
+      };
+    }
   }
   var alpha = function alpha(a, f) {
-    return a < 255 ? f(a) : '';
+    return a < 255 ? f(a) : "";
   };
-  function _hexString(v) {
-    var f = isShort(v) ? h1 : h2;
-    return v ? '#' + f(v.r) + f(v.g) + f(v.b) + alpha(v.a, f) : undefined;
+  function _hexString(color) {
+    var f = color && isShort(color) ? h1 : h2;
+    return color ? "#".concat(f(color.r)).concat(f(color.g)).concat(f(color.b)).concat(alpha(color.a, f)) : void 0;
   }
-  var HUE_RE = /^(hsla?|hwb|hsv)\(\s*([-+.e\d]+)(?:deg)?[\s,]+([-+.e\d]+)%[\s,]+([-+.e\d]+)%(?:[\s,]+([-+.e\d]+)(%)?)?\s*\)$/;
+
+  // src/hue.ts
+  var HUE_RE = /^(hsla?|hwb|hsv)\(\s*([-+.e\d]+)(?:deg)?[\s,]+([-+.e\d]+)%[\s,]+([-+.e\d]+)%(?:[\s,/]+([-+.e\d]+)(%)?)?\s*\)$/;
   function hsl2rgbn(h, s, l) {
     var a = s * Math.min(l, 1 - l);
     var f = function f(n) {
@@ -391,15 +412,17 @@
     }
     return (r - g) / d + 4;
   }
-  function rgb2hsl(v) {
+  function rgb2hsl(color) {
     var range = 255;
-    var r = v.r / range;
-    var g = v.g / range;
-    var b = v.b / range;
+    var r = color.r / range;
+    var g = color.g / range;
+    var b = color.b / range;
     var max = Math.max(r, g, b);
     var min = Math.min(r, g, b);
     var l = (max + min) / 2;
-    var h, s, d;
+    var h = 0;
+    var s = 0;
+    var d;
     if (max !== min) {
       d = max - min;
       s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
@@ -425,311 +448,241 @@
   }
   function hueParse(str) {
     var m = HUE_RE.exec(str);
-    var a = 255;
     var v;
     if (!m) {
-      return;
+      return void 0;
     }
-    if (m[5] !== v) {
-      a = m[6] ? p2b(+m[5]) : n2b(+m[5]);
-    }
+    var a = parseAlpha(m[5], m[6]);
     var h = hue(+m[2]);
     var p1 = +m[3] / 100;
     var p2 = +m[4] / 100;
-    if (m[1] === 'hwb') {
+    if (m[1] === "hwb") {
       v = hwb2rgb(h, p1, p2);
-    } else if (m[1] === 'hsv') {
+    } else if (m[1] === "hsv") {
       v = hsv2rgb(h, p1, p2);
     } else {
       v = hsl2rgb(h, p1, p2);
     }
     return {
-      r: v[0],
-      g: v[1],
+      a: a,
       b: v[2],
-      a: a
+      g: v[1],
+      r: v[0]
     };
   }
-  function _rotate(v, deg) {
-    var h = rgb2hsl(v);
-    h[0] = hue(h[0] + deg);
-    h = hsl2rgb(h);
-    v.r = h[0];
-    v.g = h[1];
-    v.b = h[2];
+  function _rotate(color, degrees) {
+    var h = rgb2hsl(color);
+    var rgb = hsl2rgbn(hue(h[0] + degrees), h[1], h[2]);
+    color.r = n2b(rgb[0]);
+    color.g = n2b(rgb[1]);
+    color.b = n2b(rgb[2]);
   }
-  function _hslString(v) {
-    if (!v) {
-      return;
+  function _hslString(color) {
+    if (!color) {
+      return void 0;
     }
-    var a = rgb2hsl(v);
+    var a = rgb2hsl(color);
     var h = a[0];
     var s = n2p(a[1]);
     var l = n2p(a[2]);
-    return v.a < 255 ? "hsla(".concat(h, ", ").concat(s, "%, ").concat(l, "%, ").concat(b2n(v.a), ")") : "hsl(".concat(h, ", ").concat(s, "%, ").concat(l, "%)");
+    return color.a < 255 ? "hsla(".concat(h, ", ").concat(s, "%, ").concat(l, "%, ").concat(b2n(color.a), ")") : "hsl(".concat(h, ", ").concat(s, "%, ").concat(l, "%)");
   }
-  var map$2 = {
-    x: 'dark',
-    Z: 'light',
-    Y: 're',
-    X: 'blu',
-    W: 'gr',
-    V: 'medium',
-    U: 'slate',
-    A: 'ee',
-    T: 'ol',
-    S: 'or',
-    B: 'ra',
-    C: 'lateg',
-    D: 'ights',
-    R: 'in',
-    Q: 'turquois',
-    E: 'hi',
-    P: 'ro',
-    O: 'al',
-    N: 'le',
-    M: 'de',
-    L: 'yello',
-    F: 'en',
-    K: 'ch',
-    G: 'arks',
-    H: 'ea',
-    I: 'ightg',
-    J: 'wh'
-  };
-  var names$1 = {
-    OiceXe: 'f0f8ff',
-    antiquewEte: 'faebd7',
-    aqua: 'ffff',
-    aquamarRe: '7fffd4',
-    azuY: 'f0ffff',
-    beige: 'f5f5dc',
-    bisque: 'ffe4c4',
-    black: '0',
-    blanKedOmond: 'ffebcd',
-    Xe: 'ff',
-    XeviTet: '8a2be2',
-    bPwn: 'a52a2a',
-    burlywood: 'deb887',
-    caMtXe: '5f9ea0',
-    KartYuse: '7fff00',
-    KocTate: 'd2691e',
-    cSO: 'ff7f50',
-    cSnflowerXe: '6495ed',
-    cSnsilk: 'fff8dc',
-    crimson: 'dc143c',
-    cyan: 'ffff',
-    xXe: '8b',
-    xcyan: '8b8b',
-    xgTMnPd: 'b8860b',
-    xWay: 'a9a9a9',
-    xgYF: '6400',
-    xgYy: 'a9a9a9',
-    xkhaki: 'bdb76b',
-    xmagFta: '8b008b',
-    xTivegYF: '556b2f',
-    xSange: 'ff8c00',
-    xScEd: '9932cc',
-    xYd: '8b0000',
-    xsOmon: 'e9967a',
-    xsHgYF: '8fbc8f',
-    xUXe: '483d8b',
-    xUWay: '2f4f4f',
-    xUgYy: '2f4f4f',
-    xQe: 'ced1',
-    xviTet: '9400d3',
-    dAppRk: 'ff1493',
-    dApskyXe: 'bfff',
-    dimWay: '696969',
-    dimgYy: '696969',
-    dodgerXe: '1e90ff',
-    fiYbrick: 'b22222',
-    flSOwEte: 'fffaf0',
-    foYstWAn: '228b22',
-    fuKsia: 'ff00ff',
-    gaRsbSo: 'dcdcdc',
-    ghostwEte: 'f8f8ff',
-    gTd: 'ffd700',
-    gTMnPd: 'daa520',
-    Way: '808080',
-    gYF: '8000',
-    gYFLw: 'adff2f',
-    gYy: '808080',
-    honeyMw: 'f0fff0',
-    hotpRk: 'ff69b4',
-    RdianYd: 'cd5c5c',
-    Rdigo: '4b0082',
-    ivSy: 'fffff0',
-    khaki: 'f0e68c',
-    lavFMr: 'e6e6fa',
-    lavFMrXsh: 'fff0f5',
-    lawngYF: '7cfc00',
-    NmoncEffon: 'fffacd',
-    ZXe: 'add8e6',
-    ZcSO: 'f08080',
-    Zcyan: 'e0ffff',
-    ZgTMnPdLw: 'fafad2',
-    ZWay: 'd3d3d3',
-    ZgYF: '90ee90',
-    ZgYy: 'd3d3d3',
-    ZpRk: 'ffb6c1',
-    ZsOmon: 'ffa07a',
-    ZsHgYF: '20b2aa',
-    ZskyXe: '87cefa',
-    ZUWay: '778899',
-    ZUgYy: '778899',
-    ZstAlXe: 'b0c4de',
-    ZLw: 'ffffe0',
-    lime: 'ff00',
-    limegYF: '32cd32',
-    lRF: 'faf0e6',
-    magFta: 'ff00ff',
-    maPon: '800000',
-    VaquamarRe: '66cdaa',
-    VXe: 'cd',
-    VScEd: 'ba55d3',
-    VpurpN: '9370db',
-    VsHgYF: '3cb371',
-    VUXe: '7b68ee',
-    VsprRggYF: 'fa9a',
-    VQe: '48d1cc',
-    VviTetYd: 'c71585',
-    midnightXe: '191970',
-    mRtcYam: 'f5fffa',
-    mistyPse: 'ffe4e1',
-    moccasR: 'ffe4b5',
-    navajowEte: 'ffdead',
-    navy: '80',
-    Tdlace: 'fdf5e6',
-    Tive: '808000',
-    TivedBb: '6b8e23',
-    Sange: 'ffa500',
-    SangeYd: 'ff4500',
-    ScEd: 'da70d6',
-    pOegTMnPd: 'eee8aa',
-    pOegYF: '98fb98',
-    pOeQe: 'afeeee',
-    pOeviTetYd: 'db7093',
-    papayawEp: 'ffefd5',
-    pHKpuff: 'ffdab9',
-    peru: 'cd853f',
-    pRk: 'ffc0cb',
-    plum: 'dda0dd',
-    powMrXe: 'b0e0e6',
-    purpN: '800080',
-    YbeccapurpN: '663399',
-    Yd: 'ff0000',
-    Psybrown: 'bc8f8f',
-    PyOXe: '4169e1',
-    saddNbPwn: '8b4513',
-    sOmon: 'fa8072',
-    sandybPwn: 'f4a460',
-    sHgYF: '2e8b57',
-    sHshell: 'fff5ee',
-    siFna: 'a0522d',
-    silver: 'c0c0c0',
-    skyXe: '87ceeb',
-    UXe: '6a5acd',
-    UWay: '708090',
-    UgYy: '708090',
-    snow: 'fffafa',
-    sprRggYF: 'ff7f',
-    stAlXe: '4682b4',
-    tan: 'd2b48c',
-    teO: '8080',
-    tEstN: 'd8bfd8',
-    tomato: 'ff6347',
-    Qe: '40e0d0',
-    viTet: 'ee82ee',
-    JHt: 'f5deb3',
-    wEte: 'ffffff',
-    wEtesmoke: 'f5f5f5',
-    Lw: 'ffff00',
-    LwgYF: '9acd32'
-  };
+
+  // src/packed.ts
+  var names = "alicebluef0f8ff antiquewhitefaebd7 aqua00ffff aquamarine7fffd4 azuref0ffff beigef5f5dc bisqueffe4c4 black000000 blanchedalmondffebcd blue0000ff blueviolet8a2be2 browna52a2a burlywooddeb887 cadetblue5f9ea0 chartreuse7fff00 chocolated2691e coralff7f50 cornflowerblue6495ed cornsilkfff8dc crimsondc143c cyan00ffff darkblue00008b darkcyan008b8b darkgoldenrodb8860b darkgraya9a9a9 darkgreen006400 darkgreya9a9a9 darkkhakibdb76b darkmagenta8b008b darkolivegreen556b2f darkorangeff8c00 darkorchid9932cc darkred8b0000 darksalmone9967a darkseagreen8fbc8f darkslateblue483d8b darkslategray2f4f4f darkslategrey2f4f4f darkturquoise00ced1 darkviolet9400d3 deeppinkff1493 deepskyblue00bfff dimgray696969 dimgrey696969 dodgerblue1e90ff firebrickb22222 floralwhitefffaf0 forestgreen228b22 fuchsiaff00ff gainsborodcdcdc ghostwhitef8f8ff goldffd700 goldenroddaa520 gray808080 green008000 greenyellowadff2f grey808080 honeydewf0fff0 hotpinkff69b4 indianredcd5c5c indigo4b0082 ivoryfffff0 khakif0e68c lavendere6e6fa lavenderblushfff0f5 lawngreen7cfc00 lemonchiffonfffacd lightblueadd8e6 lightcoralf08080 lightcyane0ffff lightgoldenrodyellowfafad2 lightgrayd3d3d3 lightgreen90ee90 lightgreyd3d3d3 lightpinkffb6c1 lightsalmonffa07a lightseagreen20b2aa lightskyblue87cefa lightslategray778899 lightslategrey778899 lightsteelblueb0c4de lightyellowffffe0 lime00ff00 limegreen32cd32 linenfaf0e6 magentaff00ff maroon800000 mediumaquamarine66cdaa mediumblue0000cd mediumorchidba55d3 mediumpurple9370db mediumseagreen3cb371 mediumslateblue7b68ee mediumspringgreen00fa9a mediumturquoise48d1cc mediumvioletredc71585 midnightblue191970 mintcreamf5fffa mistyroseffe4e1 moccasinffe4b5 navajowhiteffdead navy000080 oldlacefdf5e6 olive808000 olivedrab6b8e23 orangeffa500 orangeredff4500 orchidda70d6 palegoldenrodeee8aa palegreen98fb98 paleturquoiseafeeee palevioletreddb7093 papayawhipffefd5 peachpuffffdab9 perucd853f pinkffc0cb plumdda0dd powderblueb0e0e6 purple800080 rebeccapurple663399 redff0000 rosybrownbc8f8f royalblue4169e1 saddlebrown8b4513 salmonfa8072 sandybrownf4a460 seagreen2e8b57 seashellfff5ee siennaa0522d silverc0c0c0 skyblue87ceeb slateblue6a5acd slategray708090 slategrey708090 snowfffafa springgreen00ff7f steelblue4682b4 tand2b48c teal008080 thistled8bfd8 tomatoff6347 turquoise40e0d0 violetee82ee wheatf5deb3 whiteffffff whitesmokef5f5f5 yellowffff00 yellowgreen9acd32";
   function unpack() {
     var unpacked = {};
-    var keys = Object.keys(names$1);
-    var tkeys = Object.keys(map$2);
-    var i, j, k, ok, nk;
-    for (i = 0; i < keys.length; i++) {
-      ok = nk = keys[i];
-      for (j = 0; j < tkeys.length; j++) {
-        k = tkeys[j];
-        nk = nk.replace(k, map$2[k]);
+    var _iterator = _createForOfIteratorHelper$1(names.split(" ")),
+      _step;
+    try {
+      for (_iterator.s(); !(_step = _iterator.n()).done;) {
+        var entry = _step.value;
+        var k = parseInt(entry.slice(-6), 16);
+        unpacked[entry.slice(0, -6)] = [k >> 16 & 255, k >> 8 & 255, k & 255];
       }
-      k = parseInt(names$1[ok], 16);
-      unpacked[nk] = [k >> 16 & 0xFF, k >> 8 & 0xFF, k & 0xFF];
+    } catch (err) {
+      _iterator.e(err);
+    } finally {
+      _iterator.f();
     }
     return unpacked;
   }
-  var names;
+
+  // src/names.ts
+  var names2;
   function nameParse(str) {
-    if (!names) {
-      names = unpack();
-      names.transparent = [0, 0, 0, 0];
+    if (!names2) {
+      names2 = unpack();
+      names2.transparent = [0, 0, 0, 0];
     }
-    var a = names[str.toLowerCase()];
+    var a = names2[str.toLowerCase()];
     return a && {
-      r: a[0],
-      g: a[1],
+      a: a.length === 4 ? a[3] : 255,
       b: a[2],
-      a: a.length === 4 ? a[3] : 255
+      g: a[1],
+      r: a[0]
     };
   }
-  var RGB_RE = /^rgba?\(\s*([-+.\d]+)(%)?[\s,]+([-+.e\d]+)(%)?[\s,]+([-+.e\d]+)(%)?(?:[\s,/]+([-+.e\d]+)(%)?)?\s*\)$/;
+
+  // src/srgb.ts
+  function linear2srgb(linear) {
+    return linear <= 31308e-7 ? linear * 12.92 : Math.pow(linear, 1 / 2.4) * 1.055 - 0.055;
+  }
+  function srgb2linear(srgb) {
+    return srgb <= 0.04045 ? srgb / 12.92 : Math.pow((srgb + 0.055) / 1.055, 2.4);
+  }
+  function _interpolate(from, to, t) {
+    var r = srgb2linear(b2n(from.r));
+    var g = srgb2linear(b2n(from.g));
+    var b = srgb2linear(b2n(from.b));
+    return {
+      a: from.a + t * (to.a - from.a),
+      b: n2b(linear2srgb(b + t * (srgb2linear(b2n(to.b)) - b))),
+      g: n2b(linear2srgb(g + t * (srgb2linear(b2n(to.g)) - g))),
+      r: n2b(linear2srgb(r + t * (srgb2linear(b2n(to.r)) - r)))
+    };
+  }
+
+  // src/oklch.ts
+  var OKLCH_RE = /^oklch\(\s*([-+.e\d]+|none)(%)?[\s,]+([-+.e\d]+|none)(%)?[\s,]+([-+.e\d]+|none)(deg|rad|grad|turn)?(?:[\s,/]+([-+.e\d]+|none)(%)?)?\s*\)$/;
+  var HUE_UNITS = {
+    deg: 1,
+    grad: 0.9,
+    rad: 180 / Math.PI,
+    turn: 360
+  };
+  function rgb2oklab(r, g, b) {
+    var R = srgb2linear(r / 255);
+    var G = srgb2linear(g / 255);
+    var B = srgb2linear(b / 255);
+    var l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+    var m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+    var s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  }
+  function oklab2rgbn(L, a, b) {
+    var l0 = L + 0.3963377774 * a + 0.2158037573 * b;
+    var m0 = L - 0.1055613458 * a - 0.0638541728 * b;
+    var s0 = L - 0.0894841775 * a - 1.291485548 * b;
+    var l = l0 * l0 * l0;
+    var m = m0 * m0 * m0;
+    var s = s0 * s0 * s0;
+    return [linear2srgb(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), linear2srgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), linear2srgb(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
+  }
+  function rgb2oklch(color) {
+    var _rgb2oklab = rgb2oklab(color.r, color.g, color.b),
+      _rgb2oklab2 = _slicedToArray(_rgb2oklab, 3),
+      L = _rgb2oklab2[0],
+      a = _rgb2oklab2[1],
+      b = _rgb2oklab2[2];
+    var C = Math.hypot(a, b);
+    var H = 0;
+    if (C >= 1e-4) {
+      H = Math.atan2(b, a) * 180 / Math.PI;
+      if (H < 0) {
+        H += 360;
+      }
+    }
+    return [L, C, H];
+  }
+  function oklch2rgb(l, c, h) {
+    var L;
+    var C;
+    var H;
+    if (Array.isArray(l)) {
+      L = l[0];
+      C = l[1];
+      H = l[2];
+    } else {
+      L = l;
+      C = c;
+      H = h;
+    }
+    var rad = H * Math.PI / 180;
+    var rgb = oklab2rgbn(L, C * Math.cos(rad), C * Math.sin(rad));
+    rgb[0] = n2b(rgb[0]);
+    rgb[1] = n2b(rgb[1]);
+    rgb[2] = n2b(rgb[2]);
+    return rgb;
+  }
+  function component(v) {
+    return v === "none" ? 0 : +v;
+  }
+  function oklchParse(str) {
+    var m = OKLCH_RE.exec(str);
+    if (!m) {
+      return void 0;
+    }
+    var rawL = component(m[1]);
+    var l = lim(m[2] ? rawL / 100 : rawL, 0, 1);
+    var rawC = component(m[3]);
+    var c = Math.max(m[4] ? rawC / 100 * 0.4 : rawC, 0);
+    var h = component(m[5]) * (m[6] ? HUE_UNITS[m[6]] : 1);
+    var a = parseAlpha(m[7], !!m[8]);
+    var rgb = oklch2rgb(l, c, h);
+    return {
+      a: a,
+      b: rgb[2],
+      g: rgb[1],
+      r: rgb[0]
+    };
+  }
+  function _oklchString(color) {
+    if (!color) {
+      return void 0;
+    }
+    var _rgb2oklch = rgb2oklch(color),
+      _rgb2oklch2 = _slicedToArray(_rgb2oklch, 3),
+      L = _rgb2oklch2[0],
+      C = _rgb2oklch2[1],
+      H = _rgb2oklch2[2];
+    var l = Math.round(L * 1e4) / 1e4;
+    var c = Math.round(C * 1e4) / 1e4;
+    var h = Math.round(H * 100) / 100;
+    return color.a < 255 ? "oklch(".concat(l, " ").concat(c, " ").concat(h, " / ").concat(b2n(color.a), ")") : "oklch(".concat(l, " ").concat(c, " ").concat(h, ")");
+  }
+
+  // src/rgb.ts
+  var NUMBER = String.raw(_templateObject || (_templateObject = _taggedTemplateLiteral(["([-+]?(?:d*.d+|d+)(?:[eE][-+]?d+)?)"], ["([-+]?(?:\\d*\\.\\d+|\\d+)(?:[eE][-+]?\\d+)?)"])));
+  var RGB_RE = new RegExp(String.raw(_templateObject2 || (_templateObject2 = _taggedTemplateLiteral(["^rgba?(s*", "(%)?[s,]+", "(%)?[s,]+", "(%)?(?:[s,/]+", "(%)?)?s*)$"], ["^rgba?\\(\\s*", "(%)?[\\s,]+", "(%)?[\\s,]+", "(%)?(?:[\\s,/]+", "(%)?)?\\s*\\)$"])), NUMBER, NUMBER, NUMBER, NUMBER));
   function rgbParse(str) {
     var m = RGB_RE.exec(str);
     var a = 255;
     var r, g, b;
     if (!m) {
-      return;
+      return void 0;
     }
-    if (m[7] !== r) {
+    if (m[7] !== void 0) {
       var v = +m[7];
       a = m[8] ? p2b(v) : lim(v * 255, 0, 255);
     }
     r = +m[1];
     g = +m[3];
     b = +m[5];
-    r = 255 & (m[2] ? p2b(r) : lim(r, 0, 255));
-    g = 255 & (m[4] ? p2b(g) : lim(g, 0, 255));
-    b = 255 & (m[6] ? p2b(b) : lim(b, 0, 255));
+    r = m[2] ? p2b(r) : round(lim(r, 0, 255));
+    g = m[4] ? p2b(g) : round(lim(g, 0, 255));
+    b = m[6] ? p2b(b) : round(lim(b, 0, 255));
     return {
-      r: r,
-      g: g,
+      a: a,
       b: b,
-      a: a
+      g: g,
+      r: r
     };
   }
-  function _rgbString(v) {
-    return v && (v.a < 255 ? "rgba(".concat(v.r, ", ").concat(v.g, ", ").concat(v.b, ", ").concat(b2n(v.a), ")") : "rgb(".concat(v.r, ", ").concat(v.g, ", ").concat(v.b, ")"));
+  function _rgbString(color) {
+    return color && (color.a < 255 ? "rgba(".concat(color.r, ", ").concat(color.g, ", ").concat(color.b, ", ").concat(b2n(color.a), ")") : "rgb(".concat(color.r, ", ").concat(color.g, ", ").concat(color.b, ")"));
   }
-  var to = function to(v) {
-    return v <= 0.0031308 ? v * 12.92 : Math.pow(v, 1.0 / 2.4) * 1.055 - 0.055;
-  };
-  var from = function from(v) {
-    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-  };
-  function _interpolate(rgb1, rgb2, t) {
-    var r = from(b2n(rgb1.r));
-    var g = from(b2n(rgb1.g));
-    var b = from(b2n(rgb1.b));
-    return {
-      r: n2b(to(r + t * (from(b2n(rgb2.r)) - r))),
-      g: n2b(to(g + t * (from(b2n(rgb2.g)) - g))),
-      b: n2b(to(b + t * (from(b2n(rgb2.b)) - b))),
-      a: rgb1.a + t * (rgb2.a - rgb1.a)
-    };
-  }
+
+  // src/color.ts
+  var COMMENT_REGEXP = /\/\*[\s\S]*?\*\//g;
   function modHSL(v, i, ratio) {
     if (v) {
       var tmp = rgb2hsl(v);
       tmp[i] = Math.max(0, Math.min(tmp[i] + tmp[i] * ratio, i === 0 ? 360 : 1));
-      tmp = hsl2rgb(tmp);
-      v.r = tmp[0];
-      v.g = tmp[1];
-      v.b = tmp[2];
+      var rgb = hsl2rgbn(tmp[0], tmp[1], tmp[2]);
+      v.r = n2b(rgb[0]);
+      v.g = n2b(rgb[1]);
+      v.b = n2b(rgb[2]);
     }
   }
   function clone$1(v, proto) {
@@ -737,18 +690,18 @@
   }
   function fromObject(input) {
     var v = {
-      r: 0,
-      g: 0,
+      a: 255,
       b: 0,
-      a: 255
+      g: 0,
+      r: 0
     };
     if (Array.isArray(input)) {
       if (input.length >= 3) {
         v = {
-          r: input[0],
-          g: input[1],
+          a: 255,
           b: input[2],
-          a: 255
+          g: input[1],
+          r: input[0]
         };
         if (input.length > 3) {
           v.a = n2b(input[3]);
@@ -756,171 +709,289 @@
       }
     } else {
       v = clone$1(input, {
-        r: 0,
-        g: 0,
+        a: 1,
         b: 0,
-        a: 1
+        g: 0,
+        r: 0
       });
       v.a = n2b(v.a);
     }
     return v;
   }
   function functionParse(str) {
-    if (str.charAt(0) === 'r') {
-      return rgbParse(str);
+    var clean = (str.indexOf("/*") === -1 ? str : str.replace(COMMENT_REGEXP, "")).trim();
+    var first = clean.charAt(0);
+    if (first === "r") {
+      return rgbParse(clean);
     }
-    return hueParse(str);
+    if (first === "o") {
+      return oklchParse(clean);
+    }
+    return hueParse(clean);
   }
   var Color = /*#__PURE__*/function () {
-    function Color(input) {
-      _classCallCheck$1(this, Color);
-      if (input instanceof Color) {
+    /**
+     * constructor
+     * @param input
+     */
+    function _Color(input) {
+      _classCallCheck$1(this, _Color);
+      if (input instanceof _Color) {
         return input;
       }
       var type = _typeof$1(input);
       var v;
-      if (type === 'object') {
+      if (type === "object") {
         v = fromObject(input);
-      } else if (type === 'string') {
+      } else if (type === "string") {
         v = hexParse(input) || nameParse(input) || functionParse(input);
       }
-      this._rgb = v;
-      this._valid = !!v;
+      this.h = v;
+      this.i = !!v;
     }
-    return _createClass$1(Color, [{
+    /**
+     * `true` if this is a valid color
+     * @returns {boolean}
+     */
+    return _createClass$1(_Color, [{
       key: "valid",
       get: function get() {
-        return this._valid;
+        return this.i;
       }
+      /**
+       * @returns {RGBA} - the color
+       */
     }, {
       key: "rgb",
       get: function get() {
-        var v = clone$1(this._rgb);
+        var v = clone$1(this.h);
         if (v) {
           v.a = b2n(v.a);
         }
         return v;
-      },
-      set: function set(obj) {
-        this._rgb = fromObject(obj);
       }
+      /**
+       * @param obj - the color
+       */,
+      set: function set(obj) {
+        this.h = fromObject(obj);
+      }
+      /**
+       * rgb(a) string
+       * @return {string|undefined}
+       */
     }, {
       key: "rgbString",
       value: function rgbString() {
-        return this._valid ? _rgbString(this._rgb) : undefined;
+        return this.i ? _rgbString(this.h) : void 0;
       }
+      /**
+       * hex string
+       * @return {string|undefined}
+       */
     }, {
       key: "hexString",
       value: function hexString() {
-        return this._valid ? _hexString(this._rgb) : undefined;
+        return this.i ? _hexString(this.h) : void 0;
       }
+      /**
+       * hsl(a) string
+       * @return {string|undefined}
+       */
     }, {
       key: "hslString",
       value: function hslString() {
-        return this._valid ? _hslString(this._rgb) : undefined;
+        return this.i ? _hslString(this.h) : void 0;
       }
+      /**
+       * oklch string
+       * @return {string|undefined}
+       */
+    }, {
+      key: "oklchString",
+      value: function oklchString() {
+        return this.i ? _oklchString(this.h) : void 0;
+      }
+      /**
+       * Mix another color to this color.
+       * @param color - Color to mix in
+       * @param weight - 0..1
+       * @returns {Color}
+       */
     }, {
       key: "mix",
-      value: function mix(color, weight) {
+      value: function mix(color) {
+        var weight = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0.5;
         if (color) {
-          var c1 = this.rgb;
-          var c2 = color.rgb;
-          var w2;
-          var p = weight === w2 ? 0.5 : weight;
-          var w = 2 * p - 1;
-          var a = c1.a - c2.a;
-          var w1 = ((w * a === -1 ? w : (w + a) / (1 + w * a)) + 1) / 2.0;
-          w2 = 1 - w1;
-          c1.r = 0xFF & w1 * c1.r + w2 * c2.r + 0.5;
-          c1.g = 0xFF & w1 * c1.g + w2 * c2.g + 0.5;
-          c1.b = 0xFF & w1 * c1.b + w2 * c2.b + 0.5;
-          c1.a = p * c1.a + (1 - p) * c2.a;
-          this.rgb = c1;
+          var v1 = this.h;
+          var v2 = color.h;
+          var a1 = b2n(v1.a);
+          var a2 = b2n(v2.a);
+          var w = 2 * weight - 1;
+          var a = a1 - a2;
+          var w1 = ((w * a === -1 ? w : (w + a) / (1 + w * a)) + 1) / 2;
+          var w2 = 1 - w1;
+          v1.r = 255 & w1 * v1.r + w2 * v2.r + 0.5;
+          v1.g = 255 & w1 * v1.g + w2 * v2.g + 0.5;
+          v1.b = 255 & w1 * v1.b + w2 * v2.b + 0.5;
+          v1.a = n2b(weight * a1 + (1 - weight) * a2);
         }
         return this;
       }
+      /**
+       * Interpolate a color value between this and `color`
+       * @param color
+       * @param t - 0..1
+       * @returns {Color}
+       */
     }, {
       key: "interpolate",
       value: function interpolate(color, t) {
         if (color) {
-          this._rgb = _interpolate(this._rgb, color._rgb, t);
+          this.h = _interpolate(this.h, color.h, t);
         }
         return this;
       }
+      /**
+       * Clone
+       * @returns {Color}
+       */
     }, {
       key: "clone",
       value: function clone() {
-        return new Color(this.rgb);
+        return new _Color(this.rgb);
       }
+      /**
+       * Set alpha
+       * @param a - the alpha [0..1]
+       * @returns {Color}
+       */
     }, {
       key: "alpha",
       value: function alpha(a) {
-        this._rgb.a = n2b(a);
+        this.h.a = n2b(a);
         return this;
       }
+      /**
+       * Make clearer
+       * @param ratio - ratio [0..1]
+       * @returns {Color}
+       */
     }, {
       key: "clearer",
       value: function clearer(ratio) {
-        var rgb = this._rgb;
+        var rgb = this.h;
         rgb.a *= 1 - ratio;
         return this;
       }
+      /**
+       * Convert to grayscale
+       * @returns {Color}
+       */
     }, {
       key: "greyscale",
       value: function greyscale() {
-        var rgb = this._rgb;
+        var rgb = this.h;
         var val = round(rgb.r * 0.3 + rgb.g * 0.59 + rgb.b * 0.11);
         rgb.r = rgb.g = rgb.b = val;
         return this;
       }
+      /**
+       * Opaquer
+       * @param ratio - ratio [0..1]
+       * @returns {Color}
+       */
     }, {
       key: "opaquer",
       value: function opaquer(ratio) {
-        var rgb = this._rgb;
+        var rgb = this.h;
         rgb.a *= 1 + ratio;
         return this;
       }
+      /**
+       * Negates the rgb value
+       * @returns {Color}
+       */
     }, {
       key: "negate",
       value: function negate() {
-        var v = this._rgb;
+        var v = this.h;
         v.r = 255 - v.r;
         v.g = 255 - v.g;
         v.b = 255 - v.b;
         return this;
       }
+      /**
+       * Lighten
+       * @param ratio - ratio [0..1]
+       * @returns {Color}
+       */
     }, {
       key: "lighten",
       value: function lighten(ratio) {
-        modHSL(this._rgb, 2, ratio);
+        modHSL(this.h, 2, ratio);
         return this;
       }
+      /**
+       * Darken
+       * @param ratio - ratio [0..1]
+       * @returns {Color}
+       */
     }, {
       key: "darken",
       value: function darken(ratio) {
-        modHSL(this._rgb, 2, -ratio);
+        modHSL(this.h, 2, -ratio);
         return this;
       }
+      /**
+       * Saturate
+       * @param ratio - ratio [0..1]
+       * @returns {Color}
+       */
     }, {
       key: "saturate",
       value: function saturate(ratio) {
-        modHSL(this._rgb, 1, ratio);
+        modHSL(this.h, 1, ratio);
         return this;
       }
+      /**
+       * Desaturate
+       * @param ratio - ratio [0..1]
+       * @returns {Color}
+       */
     }, {
       key: "desaturate",
       value: function desaturate(ratio) {
-        modHSL(this._rgb, 1, -ratio);
+        modHSL(this.h, 1, -ratio);
         return this;
       }
+      /**
+       * Rotate
+       * @param deg - degrees to rotate
+       * @returns {Color}
+       */
     }, {
       key: "rotate",
       value: function rotate(deg) {
-        _rotate(this._rgb, deg);
+        _rotate(this.h, deg);
         return this;
       }
     }]);
   }();
+
+  function isPatternOrGradient(value) {
+    if (value && _typeof$1(value) === 'object') {
+      var type = value.toString();
+      return type === '[object CanvasPattern]' || type === '[object CanvasGradient]';
+    }
+    return false;
+  }
+  function color(value) {
+    return isPatternOrGradient(value) ? value : new Color(value);
+  }
+  function getHoverColor(value) {
+    return isPatternOrGradient(value) ? value : new Color(value).saturate(0.5).darken(0.1).hexString();
+  }
 
   /**
    * @namespace Chart.helpers
@@ -1144,18 +1215,19 @@
     }
   }
   // resolveObjectKey resolver cache
-  var keyResolvers = {
-    // Chart.helpers.core resolveObjectKey should resolve empty key to root object
-    '': function _(v) {
-      return v;
-    },
-    // default resolvers
-    x: function x(o) {
-      return o.x;
-    },
-    y: function y(o) {
-      return o.y;
-    }
+  // Use a null-prototype object so keys colliding with Object.prototype members
+  // (e.g. 'toString', 'hasOwnProperty', '__proto__') don't resolve to inherited values.
+  var keyResolvers = Object.create(null);
+  // Chart.helpers.core resolveObjectKey should resolve empty key to root object
+  keyResolvers[''] = function (v) {
+    return v;
+  };
+  // default resolvers
+  keyResolvers.x = function (o) {
+    return o.x;
+  };
+  keyResolvers.y = function (o) {
+    return o.y;
   };
   /**
    * @private
@@ -1423,795 +1495,6 @@
     var epsilon = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : 1e-6;
     return value >= Math.min(start, end) - epsilon && value <= Math.max(start, end) + epsilon;
   }
-  function _lookup(table, value, cmp) {
-    cmp = cmp || function (index) {
-      return table[index] < value;
-    };
-    var hi = table.length - 1;
-    var lo = 0;
-    var mid;
-    while (hi - lo > 1) {
-      mid = lo + hi >> 1;
-      if (cmp(mid)) {
-        lo = mid;
-      } else {
-        hi = mid;
-      }
-    }
-    return {
-      lo: lo,
-      hi: hi
-    };
-  }
-  /**
-   * Binary search
-   * @param table - the table search. must be sorted!
-   * @param key - property name for the value in each entry
-   * @param value - value to find
-   * @param last - lookup last index
-   * @private
-   */
-  var _lookupByKey = function _lookupByKey(table, key, value, last) {
-    return _lookup(table, value, last ? function (index) {
-      var ti = table[index][key];
-      return ti < value || ti === value && table[index + 1][key] === value;
-    } : function (index) {
-      return table[index][key] < value;
-    });
-  };
-  /**
-   * Reverse binary search
-   * @param table - the table search. must be sorted!
-   * @param key - property name for the value in each entry
-   * @param value - value to find
-   * @private
-   */
-  var _rlookupByKey = function _rlookupByKey(table, key, value) {
-    return _lookup(table, value, function (index) {
-      return table[index][key] >= value;
-    });
-  };
-  /**
-   * Return subset of `values` between `min` and `max` inclusive.
-   * Values are assumed to be in sorted order.
-   * @param values - sorted array of values
-   * @param min - min value
-   * @param max - max value
-   */
-  function _filterBetween(values, min, max) {
-    var start = 0;
-    var end = values.length;
-    while (start < end && values[start] < min) {
-      start++;
-    }
-    while (end > start && values[end - 1] > max) {
-      end--;
-    }
-    return start > 0 || end < values.length ? values.slice(start, end) : values;
-  }
-  var arrayEvents = ['push', 'pop', 'shift', 'splice', 'unshift'];
-  function listenArrayEvents(array, listener) {
-    if (array._chartjs) {
-      array._chartjs.listeners.push(listener);
-      return;
-    }
-    Object.defineProperty(array, '_chartjs', {
-      configurable: true,
-      enumerable: false,
-      value: {
-        listeners: [listener]
-      }
-    });
-    arrayEvents.forEach(function (key) {
-      var method = '_onData' + _capitalize(key);
-      var base = array[key];
-      Object.defineProperty(array, key, {
-        configurable: true,
-        enumerable: false,
-        value: function value() {
-          for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) {
-            args[_key] = arguments[_key];
-          }
-          var res = base.apply(this, args);
-          array._chartjs.listeners.forEach(function (object) {
-            if (typeof object[method] === 'function') {
-              object[method].apply(object, args);
-            }
-          });
-          return res;
-        }
-      });
-    });
-  }
-  function unlistenArrayEvents(array, listener) {
-    var stub = array._chartjs;
-    if (!stub) {
-      return;
-    }
-    var listeners = stub.listeners;
-    var index = listeners.indexOf(listener);
-    if (index !== -1) {
-      listeners.splice(index, 1);
-    }
-    if (listeners.length > 0) {
-      return;
-    }
-    arrayEvents.forEach(function (key) {
-      delete array[key];
-    });
-    delete array._chartjs;
-  }
-  /**
-   * @param items
-   */
-  function _arrayUnique(items) {
-    var set = new Set(items);
-    if (set.size === items.length) {
-      return items;
-    }
-    return Array.from(set);
-  }
-  function fontString(pixelSize, fontStyle, fontFamily) {
-    return fontStyle + ' ' + pixelSize + 'px ' + fontFamily;
-  }
-  /**
-  * Request animation polyfill
-  */
-  var requestAnimFrame = function () {
-    if (typeof window === 'undefined') {
-      return function (callback) {
-        return callback();
-      };
-    }
-    return window.requestAnimationFrame;
-  }();
-  /**
-   * Throttles calling `fn` once per animation frame
-   * Latest arguments are used on the actual call
-   */
-  function throttled(fn, thisArg) {
-    var argsToUse = [];
-    var ticking = false;
-    return function () {
-      for (var _len2 = arguments.length, args = new Array(_len2), _key2 = 0; _key2 < _len2; _key2++) {
-        args[_key2] = arguments[_key2];
-      }
-      // Save the args for use later
-      argsToUse = args;
-      if (!ticking) {
-        ticking = true;
-        requestAnimFrame.call(window, function () {
-          ticking = false;
-          fn.apply(thisArg, argsToUse);
-        });
-      }
-    };
-  }
-  /**
-   * Debounces calling `fn` for `delay` ms
-   */
-  function debounce(fn, delay) {
-    var timeout;
-    return function () {
-      for (var _len3 = arguments.length, args = new Array(_len3), _key3 = 0; _key3 < _len3; _key3++) {
-        args[_key3] = arguments[_key3];
-      }
-      if (delay) {
-        clearTimeout(timeout);
-        timeout = setTimeout(fn, delay, args);
-      } else {
-        fn.apply(this, args);
-      }
-      return delay;
-    };
-  }
-  /**
-   * Converts 'start' to 'left', 'end' to 'right' and others to 'center'
-   * @private
-   */
-  var _toLeftRightCenter = function _toLeftRightCenter(align) {
-    return align === 'start' ? 'left' : align === 'end' ? 'right' : 'center';
-  };
-  /**
-   * Returns `start`, `end` or `(start + end) / 2` depending on `align`. Defaults to `center`
-   * @private
-   */
-  var _alignStartEnd = function _alignStartEnd(align, start, end) {
-    return align === 'start' ? start : align === 'end' ? end : (start + end) / 2;
-  };
-  /**
-   * Returns `left`, `right` or `(left + right) / 2` depending on `align`. Defaults to `left`
-   * @private
-   */
-  var _textX = function _textX(align, left, right, rtl) {
-    var check = rtl ? 'left' : 'right';
-    return align === check ? right : align === 'center' ? (left + right) / 2 : left;
-  };
-  /**
-   * Return start and count of visible points.
-   * @private
-   */
-  function _getStartAndCountOfVisiblePoints(meta, points, animationsDisabled) {
-    var pointCount = points.length;
-    var start = 0;
-    var count = pointCount;
-    if (meta._sorted) {
-      var iScale = meta.iScale,
-        vScale = meta.vScale,
-        _parsed = meta._parsed;
-      var spanGaps = meta.dataset ? meta.dataset.options ? meta.dataset.options.spanGaps : null : null;
-      var axis = iScale.axis;
-      var _iScale$getUserBounds = iScale.getUserBounds(),
-        min = _iScale$getUserBounds.min,
-        max = _iScale$getUserBounds.max,
-        minDefined = _iScale$getUserBounds.minDefined,
-        maxDefined = _iScale$getUserBounds.maxDefined;
-      if (minDefined) {
-        start = Math.min(
-        // @ts-expect-error Need to type _parsed
-        _lookupByKey(_parsed, axis, min).lo,
-        // @ts-expect-error Need to fix types on _lookupByKey
-        animationsDisabled ? pointCount : _lookupByKey(points, axis, iScale.getPixelForValue(min)).lo);
-        if (spanGaps) {
-          var distanceToDefinedLo = _parsed.slice(0, start + 1).reverse().findIndex(function (point) {
-            return !isNullOrUndef(point[vScale.axis]);
-          });
-          start -= Math.max(0, distanceToDefinedLo);
-        }
-        start = _limitValue(start, 0, pointCount - 1);
-      }
-      if (maxDefined) {
-        var end = Math.max(
-        // @ts-expect-error Need to type _parsed
-        _lookupByKey(_parsed, iScale.axis, max, true).hi + 1,
-        // @ts-expect-error Need to fix types on _lookupByKey
-        animationsDisabled ? 0 : _lookupByKey(points, axis, iScale.getPixelForValue(max), true).hi + 1);
-        if (spanGaps) {
-          var distanceToDefinedHi = _parsed.slice(end - 1).findIndex(function (point) {
-            return !isNullOrUndef(point[vScale.axis]);
-          });
-          end += Math.max(0, distanceToDefinedHi);
-        }
-        count = _limitValue(end, start, pointCount) - start;
-      } else {
-        count = pointCount - start;
-      }
-    }
-    return {
-      start: start,
-      count: count
-    };
-  }
-  /**
-   * Checks if the scale ranges have changed.
-   * @param {object} meta - dataset meta.
-   * @returns {boolean}
-   * @private
-   */
-  function _scaleRangesChanged(meta) {
-    var xScale = meta.xScale,
-      yScale = meta.yScale,
-      _scaleRanges = meta._scaleRanges;
-    var newRanges = {
-      xmin: xScale.min,
-      xmax: xScale.max,
-      ymin: yScale.min,
-      ymax: yScale.max
-    };
-    if (!_scaleRanges) {
-      meta._scaleRanges = newRanges;
-      return true;
-    }
-    var changed = _scaleRanges.xmin !== xScale.min || _scaleRanges.xmax !== xScale.max || _scaleRanges.ymin !== yScale.min || _scaleRanges.ymax !== yScale.max;
-    Object.assign(_scaleRanges, newRanges);
-    return changed;
-  }
-  var atEdge = function atEdge(t) {
-    return t === 0 || t === 1;
-  };
-  var elasticIn = function elasticIn(t, s, p) {
-    return -(Math.pow(2, 10 * (t -= 1)) * Math.sin((t - s) * TAU / p));
-  };
-  var elasticOut = function elasticOut(t, s, p) {
-    return Math.pow(2, -10 * t) * Math.sin((t - s) * TAU / p) + 1;
-  };
-  /**
-   * Easing functions adapted from Robert Penner's easing equations.
-   * @namespace Chart.helpers.easing.effects
-   * @see http://www.robertpenner.com/easing/
-   */
-  var effects = {
-    linear: function linear(t) {
-      return t;
-    },
-    easeInQuad: function easeInQuad(t) {
-      return t * t;
-    },
-    easeOutQuad: function easeOutQuad(t) {
-      return -t * (t - 2);
-    },
-    easeInOutQuad: function easeInOutQuad(t) {
-      return (t /= 0.5) < 1 ? 0.5 * t * t : -0.5 * (--t * (t - 2) - 1);
-    },
-    easeInCubic: function easeInCubic(t) {
-      return t * t * t;
-    },
-    easeOutCubic: function easeOutCubic(t) {
-      return (t -= 1) * t * t + 1;
-    },
-    easeInOutCubic: function easeInOutCubic(t) {
-      return (t /= 0.5) < 1 ? 0.5 * t * t * t : 0.5 * ((t -= 2) * t * t + 2);
-    },
-    easeInQuart: function easeInQuart(t) {
-      return t * t * t * t;
-    },
-    easeOutQuart: function easeOutQuart(t) {
-      return -((t -= 1) * t * t * t - 1);
-    },
-    easeInOutQuart: function easeInOutQuart(t) {
-      return (t /= 0.5) < 1 ? 0.5 * t * t * t * t : -0.5 * ((t -= 2) * t * t * t - 2);
-    },
-    easeInQuint: function easeInQuint(t) {
-      return t * t * t * t * t;
-    },
-    easeOutQuint: function easeOutQuint(t) {
-      return (t -= 1) * t * t * t * t + 1;
-    },
-    easeInOutQuint: function easeInOutQuint(t) {
-      return (t /= 0.5) < 1 ? 0.5 * t * t * t * t * t : 0.5 * ((t -= 2) * t * t * t * t + 2);
-    },
-    easeInSine: function easeInSine(t) {
-      return -Math.cos(t * HALF_PI) + 1;
-    },
-    easeOutSine: function easeOutSine(t) {
-      return Math.sin(t * HALF_PI);
-    },
-    easeInOutSine: function easeInOutSine(t) {
-      return -0.5 * (Math.cos(PI * t) - 1);
-    },
-    easeInExpo: function easeInExpo(t) {
-      return t === 0 ? 0 : Math.pow(2, 10 * (t - 1));
-    },
-    easeOutExpo: function easeOutExpo(t) {
-      return t === 1 ? 1 : -Math.pow(2, -10 * t) + 1;
-    },
-    easeInOutExpo: function easeInOutExpo(t) {
-      return atEdge(t) ? t : t < 0.5 ? 0.5 * Math.pow(2, 10 * (t * 2 - 1)) : 0.5 * (-Math.pow(2, -10 * (t * 2 - 1)) + 2);
-    },
-    easeInCirc: function easeInCirc(t) {
-      return t >= 1 ? t : -(Math.sqrt(1 - t * t) - 1);
-    },
-    easeOutCirc: function easeOutCirc(t) {
-      return Math.sqrt(1 - (t -= 1) * t);
-    },
-    easeInOutCirc: function easeInOutCirc(t) {
-      return (t /= 0.5) < 1 ? -0.5 * (Math.sqrt(1 - t * t) - 1) : 0.5 * (Math.sqrt(1 - (t -= 2) * t) + 1);
-    },
-    easeInElastic: function easeInElastic(t) {
-      return atEdge(t) ? t : elasticIn(t, 0.075, 0.3);
-    },
-    easeOutElastic: function easeOutElastic(t) {
-      return atEdge(t) ? t : elasticOut(t, 0.075, 0.3);
-    },
-    easeInOutElastic: function easeInOutElastic(t) {
-      var s = 0.1125;
-      var p = 0.45;
-      return atEdge(t) ? t : t < 0.5 ? 0.5 * elasticIn(t * 2, s, p) : 0.5 + 0.5 * elasticOut(t * 2 - 1, s, p);
-    },
-    easeInBack: function easeInBack(t) {
-      var s = 1.70158;
-      return t * t * ((s + 1) * t - s);
-    },
-    easeOutBack: function easeOutBack(t) {
-      var s = 1.70158;
-      return (t -= 1) * t * ((s + 1) * t + s) + 1;
-    },
-    easeInOutBack: function easeInOutBack(t) {
-      var s = 1.70158;
-      if ((t /= 0.5) < 1) {
-        return 0.5 * (t * t * (((s *= 1.525) + 1) * t - s));
-      }
-      return 0.5 * ((t -= 2) * t * (((s *= 1.525) + 1) * t + s) + 2);
-    },
-    easeInBounce: function easeInBounce(t) {
-      return 1 - effects.easeOutBounce(1 - t);
-    },
-    easeOutBounce: function easeOutBounce(t) {
-      var m = 7.5625;
-      var d = 2.75;
-      if (t < 1 / d) {
-        return m * t * t;
-      }
-      if (t < 2 / d) {
-        return m * (t -= 1.5 / d) * t + 0.75;
-      }
-      if (t < 2.5 / d) {
-        return m * (t -= 2.25 / d) * t + 0.9375;
-      }
-      return m * (t -= 2.625 / d) * t + 0.984375;
-    },
-    easeInOutBounce: function easeInOutBounce(t) {
-      return t < 0.5 ? effects.easeInBounce(t * 2) * 0.5 : effects.easeOutBounce(t * 2 - 1) * 0.5 + 0.5;
-    }
-  };
-  function isPatternOrGradient(value) {
-    if (value && _typeof$1(value) === 'object') {
-      var type = value.toString();
-      return type === '[object CanvasPattern]' || type === '[object CanvasGradient]';
-    }
-    return false;
-  }
-  function color(value) {
-    return isPatternOrGradient(value) ? value : new Color(value);
-  }
-  function getHoverColor(value) {
-    return isPatternOrGradient(value) ? value : new Color(value).saturate(0.5).darken(0.1).hexString();
-  }
-  var numbers = ['x', 'y', 'borderWidth', 'radius', 'tension'];
-  var colors = ['color', 'borderColor', 'backgroundColor'];
-  function applyAnimationsDefaults(defaults) {
-    defaults.set('animation', {
-      delay: undefined,
-      duration: 1000,
-      easing: 'easeOutQuart',
-      fn: undefined,
-      from: undefined,
-      loop: undefined,
-      to: undefined,
-      type: undefined
-    });
-    defaults.describe('animation', {
-      _fallback: false,
-      _indexable: false,
-      _scriptable: function _scriptable(name) {
-        return name !== 'onProgress' && name !== 'onComplete' && name !== 'fn';
-      }
-    });
-    defaults.set('animations', {
-      colors: {
-        type: 'color',
-        properties: colors
-      },
-      numbers: {
-        type: 'number',
-        properties: numbers
-      }
-    });
-    defaults.describe('animations', {
-      _fallback: 'animation'
-    });
-    defaults.set('transitions', {
-      active: {
-        animation: {
-          duration: 400
-        }
-      },
-      resize: {
-        animation: {
-          duration: 0
-        }
-      },
-      show: {
-        animations: {
-          colors: {
-            from: 'transparent'
-          },
-          visible: {
-            type: 'boolean',
-            duration: 0
-          }
-        }
-      },
-      hide: {
-        animations: {
-          colors: {
-            to: 'transparent'
-          },
-          visible: {
-            type: 'boolean',
-            easing: 'linear',
-            fn: function fn(v) {
-              return v | 0;
-            }
-          }
-        }
-      }
-    });
-  }
-  function applyLayoutsDefaults(defaults) {
-    defaults.set('layout', {
-      autoPadding: true,
-      padding: {
-        top: 0,
-        right: 0,
-        bottom: 0,
-        left: 0
-      }
-    });
-  }
-  var intlCache = new Map();
-  function getNumberFormat(locale, options) {
-    options = options || {};
-    var cacheKey = locale + JSON.stringify(options);
-    var formatter = intlCache.get(cacheKey);
-    if (!formatter) {
-      formatter = new Intl.NumberFormat(locale, options);
-      intlCache.set(cacheKey, formatter);
-    }
-    return formatter;
-  }
-  function formatNumber(num, locale, options) {
-    return getNumberFormat(locale, options).format(num);
-  }
-  var formatters$4 = {
-    values: function values(value) {
-      return isArray(value) ? value : '' + value;
-    },
-    numeric: function numeric(tickValue, index, ticks) {
-      if (tickValue === 0) {
-        return '0';
-      }
-      var locale = this.chart.options.locale;
-      var notation;
-      var delta = tickValue;
-      if (ticks.length > 1) {
-        var maxTick = Math.max(Math.abs(ticks[0].value), Math.abs(ticks[ticks.length - 1].value));
-        if (maxTick < 1e-4 || maxTick > 1e+15) {
-          notation = 'scientific';
-        }
-        delta = calculateDelta(tickValue, ticks);
-      }
-      var logDelta = log10(Math.abs(delta));
-      var numDecimal = isNaN(logDelta) ? 1 : Math.max(Math.min(-1 * Math.floor(logDelta), 20), 0);
-      var options = {
-        notation: notation,
-        minimumFractionDigits: numDecimal,
-        maximumFractionDigits: numDecimal
-      };
-      Object.assign(options, this.options.ticks.format);
-      return formatNumber(tickValue, locale, options);
-    },
-    logarithmic: function logarithmic(tickValue, index, ticks) {
-      if (tickValue === 0) {
-        return '0';
-      }
-      var remain = ticks[index].significand || tickValue / Math.pow(10, Math.floor(log10(tickValue)));
-      if ([1, 2, 3, 5, 10, 15].includes(remain) || index > 0.8 * ticks.length) {
-        return formatters$4.numeric.call(this, tickValue, index, ticks);
-      }
-      return '';
-    }
-  };
-  function calculateDelta(tickValue, ticks) {
-    var delta = ticks.length > 3 ? ticks[2].value - ticks[1].value : ticks[1].value - ticks[0].value;
-    if (Math.abs(delta) >= 1 && tickValue !== Math.floor(tickValue)) {
-      delta = tickValue - Math.floor(tickValue);
-    }
-    return delta;
-  }
-  var Ticks = {
-    formatters: formatters$4
-  };
-  function applyScaleDefaults(defaults) {
-    defaults.set('scale', {
-      display: true,
-      offset: false,
-      reverse: false,
-      beginAtZero: false,
-      bounds: 'ticks',
-      clip: true,
-      grace: 0,
-      grid: {
-        display: true,
-        lineWidth: 1,
-        drawOnChartArea: true,
-        drawTicks: true,
-        tickLength: 8,
-        tickWidth: function tickWidth(_ctx, options) {
-          return options.lineWidth;
-        },
-        tickColor: function tickColor(_ctx, options) {
-          return options.color;
-        },
-        offset: false
-      },
-      border: {
-        display: true,
-        dash: [],
-        dashOffset: 0.0,
-        width: 1
-      },
-      title: {
-        display: false,
-        text: '',
-        padding: {
-          top: 4,
-          bottom: 4
-        }
-      },
-      ticks: {
-        minRotation: 0,
-        maxRotation: 50,
-        mirror: false,
-        textStrokeWidth: 0,
-        textStrokeColor: '',
-        padding: 3,
-        display: true,
-        autoSkip: true,
-        autoSkipPadding: 3,
-        labelOffset: 0,
-        callback: Ticks.formatters.values,
-        minor: {},
-        major: {},
-        align: 'center',
-        crossAlign: 'near',
-        showLabelBackdrop: false,
-        backdropColor: 'rgba(255, 255, 255, 0.75)',
-        backdropPadding: 2
-      }
-    });
-    defaults.route('scale.ticks', 'color', '', 'color');
-    defaults.route('scale.grid', 'color', '', 'borderColor');
-    defaults.route('scale.border', 'color', '', 'borderColor');
-    defaults.route('scale.title', 'color', '', 'color');
-    defaults.describe('scale', {
-      _fallback: false,
-      _scriptable: function _scriptable(name) {
-        return !name.startsWith('before') && !name.startsWith('after') && name !== 'callback' && name !== 'parser';
-      },
-      _indexable: function _indexable(name) {
-        return name !== 'borderDash' && name !== 'tickBorderDash' && name !== 'dash';
-      }
-    });
-    defaults.describe('scales', {
-      _fallback: 'scale'
-    });
-    defaults.describe('scale.ticks', {
-      _scriptable: function _scriptable(name) {
-        return name !== 'backdropPadding' && name !== 'callback';
-      },
-      _indexable: function _indexable(name) {
-        return name !== 'backdropPadding';
-      }
-    });
-  }
-  var overrides = Object.create(null);
-  var descriptors = Object.create(null);
-  function getScope$1(node, key) {
-    if (!key) {
-      return node;
-    }
-    var keys = key.split('.');
-    for (var i = 0, n = keys.length; i < n; ++i) {
-      var k = keys[i];
-      node = node[k] || (node[k] = Object.create(null));
-    }
-    return node;
-  }
-  function _set(root, scope, values) {
-    if (typeof scope === 'string') {
-      return merge(getScope$1(root, scope), values);
-    }
-    return merge(getScope$1(root, ''), scope);
-  }
-  var Defaults = /*#__PURE__*/function () {
-    function Defaults(_descriptors, _appliers) {
-      _classCallCheck$1(this, Defaults);
-      this.animation = undefined;
-      this.backgroundColor = 'rgba(0,0,0,0.1)';
-      this.borderColor = 'rgba(0,0,0,0.1)';
-      this.color = '#666';
-      this.datasets = {};
-      this.devicePixelRatio = function (context) {
-        return context.chart.platform.getDevicePixelRatio();
-      };
-      this.elements = {};
-      this.events = ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'];
-      this.font = {
-        family: "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif",
-        size: 12,
-        style: 'normal',
-        lineHeight: 1.2,
-        weight: null
-      };
-      this.hover = {};
-      this.hoverBackgroundColor = function (ctx, options) {
-        return getHoverColor(options.backgroundColor);
-      };
-      this.hoverBorderColor = function (ctx, options) {
-        return getHoverColor(options.borderColor);
-      };
-      this.hoverColor = function (ctx, options) {
-        return getHoverColor(options.color);
-      };
-      this.indexAxis = 'x';
-      this.interaction = {
-        mode: 'nearest',
-        intersect: true,
-        includeInvisible: false
-      };
-      this.maintainAspectRatio = true;
-      this.onHover = null;
-      this.onClick = null;
-      this.parsing = true;
-      this.plugins = {};
-      this.responsive = true;
-      this.scale = undefined;
-      this.scales = {};
-      this.showLine = true;
-      this.drawActiveElementsOnTop = true;
-      this.describe(_descriptors);
-      this.apply(_appliers);
-    }
-    return _createClass$1(Defaults, [{
-      key: "set",
-      value: function set(scope, values) {
-        return _set(this, scope, values);
-      }
-    }, {
-      key: "get",
-      value: function get(scope) {
-        return getScope$1(this, scope);
-      }
-    }, {
-      key: "describe",
-      value: function describe(scope, values) {
-        return _set(descriptors, scope, values);
-      }
-    }, {
-      key: "override",
-      value: function override(scope, values) {
-        return _set(overrides, scope, values);
-      }
-    }, {
-      key: "route",
-      value: function route(scope, name, targetScope, targetName) {
-        var scopeObject = getScope$1(this, scope);
-        var targetScopeObject = getScope$1(this, targetScope);
-        var privateName = '_' + name;
-        Object.defineProperties(scopeObject, _defineProperty$1(_defineProperty$1({}, privateName, {
-          value: scopeObject[name],
-          writable: true
-        }), name, {
-          enumerable: true,
-          get: function get() {
-            var local = this[privateName];
-            var target = targetScopeObject[targetName];
-            if (isObject(local)) {
-              return Object.assign({}, target, local);
-            }
-            return valueOrDefault(local, target);
-          },
-          set: function set(value) {
-            this[privateName] = value;
-          }
-        }));
-      }
-    }, {
-      key: "apply",
-      value: function apply(appliers) {
-        var _this = this;
-        appliers.forEach(function (apply) {
-          return apply(_this);
-        });
-      }
-    }]);
-  }();
-  var defaults = /* #__PURE__ */new Defaults({
-    _scriptable: function _scriptable(name) {
-      return !name.startsWith('on');
-    },
-    _indexable: function _indexable(name) {
-      return name !== 'events';
-    },
-    hover: {
-      _fallback: 'interaction'
-    },
-    interaction: {
-      _scriptable: false,
-      _indexable: false
-    }
-  }, [applyAnimationsDefaults, applyLayoutsDefaults, applyScaleDefaults]);
 
   /**
    * Converts the given font object into a CSS font string.
@@ -2599,187 +1882,133 @@
     // line from top right to top left
     ctx.lineTo(x + radius.topLeft, y);
   }
-  var LINE_HEIGHT = /^(normal|(\d+(?:\.\d+)?)(px|em|%)?)$/;
-  var FONT_STYLE = /^(normal|italic|initial|inherit|unset|(oblique( -?[0-9]?[0-9]deg)?))$/;
-  /**
-   * @alias Chart.helpers.options
-   * @namespace
-   */ /**
-      * Converts the given line height `value` in pixels for a specific font `size`.
-      * @param value - The lineHeight to parse (eg. 1.6, '14px', '75%', '1.6em').
-      * @param size - The font size (in pixels) used to resolve relative `value`.
-      * @returns The effective line height in pixels (size * 1.2 if value is invalid).
-      * @see https://developer.mozilla.org/en-US/docs/Web/CSS/line-height
-      * @since 2.7.0
-      */
-  function toLineHeight(value, size) {
-    var matches = ('' + value).match(LINE_HEIGHT);
-    if (!matches || matches[1] === 'normal') {
-      return size * 1.2;
-    }
-    value = +matches[2];
-    switch (matches[3]) {
-      case 'px':
-        return value;
-      case '%':
-        value /= 100;
-        break;
-    }
-    return size * value;
-  }
-  var numberOrZero = function numberOrZero(v) {
-    return +v || 0;
-  };
-  function _readValueToProps(value, props) {
-    var ret = {};
-    var objProps = isObject(props);
-    var keys = objProps ? Object.keys(props) : props;
-    var read = isObject(value) ? objProps ? function (prop) {
-      return valueOrDefault(value[prop], value[props[prop]]);
-    } : function (prop) {
-      return value[prop];
-    } : function () {
-      return value;
+  function _lookup(table, value, cmp) {
+    cmp = cmp || function (index) {
+      return table[index] < value;
     };
-    var _iterator4 = _createForOfIteratorHelper$1(keys),
-      _step4;
-    try {
-      for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
-        var prop = _step4.value;
-        ret[prop] = numberOrZero(read(prop));
+    var hi = table.length - 1;
+    var lo = 0;
+    var mid;
+    while (hi - lo > 1) {
+      mid = lo + hi >> 1;
+      if (cmp(mid)) {
+        lo = mid;
+      } else {
+        hi = mid;
       }
-    } catch (err) {
-      _iterator4.e(err);
-    } finally {
-      _iterator4.f();
     }
-    return ret;
+    return {
+      lo: lo,
+      hi: hi
+    };
   }
   /**
-   * Converts the given value into a TRBL object.
-   * @param value - If a number, set the value to all TRBL component,
-   *  else, if an object, use defined properties and sets undefined ones to 0.
-   *  x / y are shorthands for same value for left/right and top/bottom.
-   * @returns The padding values (top, right, bottom, left)
-   * @since 3.0.0
+   * Binary search
+   * @param table - the table search. must be sorted!
+   * @param key - property name for the value in each entry
+   * @param value - value to find
+   * @param last - lookup last index
+   * @private
    */
-  function toTRBL(value) {
-    return _readValueToProps(value, {
-      top: 'y',
-      right: 'x',
-      bottom: 'y',
-      left: 'x'
+  var _lookupByKey = function _lookupByKey(table, key, value, last) {
+    return _lookup(table, value, last ? function (index) {
+      var ti = table[index][key];
+      return ti < value || ti === value && table[index + 1][key] === value;
+    } : function (index) {
+      return table[index][key] < value;
+    });
+  };
+  /**
+   * Reverse binary search
+   * @param table - the table search. must be sorted!
+   * @param key - property name for the value in each entry
+   * @param value - value to find
+   * @private
+   */
+  var _rlookupByKey = function _rlookupByKey(table, key, value) {
+    return _lookup(table, value, function (index) {
+      return table[index][key] >= value;
+    });
+  };
+  /**
+   * Return subset of `values` between `min` and `max` inclusive.
+   * Values are assumed to be in sorted order.
+   * @param values - sorted array of values
+   * @param min - min value
+   * @param max - max value
+   */
+  function _filterBetween(values, min, max) {
+    var start = 0;
+    var end = values.length;
+    while (start < end && values[start] < min) {
+      start++;
+    }
+    while (end > start && values[end - 1] > max) {
+      end--;
+    }
+    return start > 0 || end < values.length ? values.slice(start, end) : values;
+  }
+  var arrayEvents = ['push', 'pop', 'shift', 'splice', 'unshift'];
+  function listenArrayEvents(array, listener) {
+    if (array._chartjs) {
+      array._chartjs.listeners.push(listener);
+      return;
+    }
+    Object.defineProperty(array, '_chartjs', {
+      configurable: true,
+      enumerable: false,
+      value: {
+        listeners: [listener]
+      }
+    });
+    arrayEvents.forEach(function (key) {
+      var method = '_onData' + _capitalize(key);
+      var base = array[key];
+      Object.defineProperty(array, key, {
+        configurable: true,
+        enumerable: false,
+        value: function value() {
+          for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) {
+            args[_key] = arguments[_key];
+          }
+          var res = base.apply(this, args);
+          array._chartjs.listeners.forEach(function (object) {
+            if (typeof object[method] === 'function') {
+              object[method].apply(object, args);
+            }
+          });
+          return res;
+        }
+      });
     });
   }
-  /**
-   * Converts the given value into a TRBL corners object (similar with css border-radius).
-   * @param value - If a number, set the value to all TRBL corner components,
-   *  else, if an object, use defined properties and sets undefined ones to 0.
-   * @returns The TRBL corner values (topLeft, topRight, bottomLeft, bottomRight)
-   * @since 3.0.0
-   */
-  function toTRBLCorners(value) {
-    return _readValueToProps(value, ['topLeft', 'topRight', 'bottomLeft', 'bottomRight']);
-  }
-  /**
-   * Converts the given value into a padding object with pre-computed width/height.
-   * @param value - If a number, set the value to all TRBL component,
-   *  else, if an object, use defined properties and sets undefined ones to 0.
-   *  x / y are shorthands for same value for left/right and top/bottom.
-   * @returns The padding values (top, right, bottom, left, width, height)
-   * @since 2.7.0
-   */
-  function toPadding(value) {
-    var obj = toTRBL(value);
-    obj.width = obj.left + obj.right;
-    obj.height = obj.top + obj.bottom;
-    return obj;
-  }
-  /**
-   * Parses font options and returns the font object.
-   * @param options - A object that contains font options to be parsed.
-   * @param fallback - A object that contains fallback font options.
-   * @return The font object.
-   * @private
-   */
-  function toFont(options, fallback) {
-    options = options || {};
-    fallback = fallback || defaults.font;
-    var size = valueOrDefault(options.size, fallback.size);
-    if (typeof size === 'string') {
-      size = parseInt(size, 10);
+  function unlistenArrayEvents(array, listener) {
+    var stub = array._chartjs;
+    if (!stub) {
+      return;
     }
-    var style = valueOrDefault(options.style, fallback.style);
-    if (style && !('' + style).match(FONT_STYLE)) {
-      console.warn('Invalid font style specified: "' + style + '"');
-      style = undefined;
+    var listeners = stub.listeners;
+    var index = listeners.indexOf(listener);
+    if (index !== -1) {
+      listeners.splice(index, 1);
     }
-    var font = {
-      family: valueOrDefault(options.family, fallback.family),
-      lineHeight: toLineHeight(valueOrDefault(options.lineHeight, fallback.lineHeight), size),
-      size: size,
-      style: style,
-      weight: valueOrDefault(options.weight, fallback.weight),
-      string: ''
-    };
-    font.string = toFontString(font);
-    return font;
+    if (listeners.length > 0) {
+      return;
+    }
+    arrayEvents.forEach(function (key) {
+      delete array[key];
+    });
+    delete array._chartjs;
   }
   /**
-   * Evaluates the given `inputs` sequentially and returns the first defined value.
-   * @param inputs - An array of values, falling back to the last value.
-   * @param context - If defined and the current value is a function, the value
-   * is called with `context` as first argument and the result becomes the new input.
-   * @param index - If defined and the current value is an array, the value
-   * at `index` become the new input.
-   * @param info - object to return information about resolution in
-   * @param info.cacheable - Will be set to `false` if option is not cacheable.
-   * @since 2.7.0
+   * @param items
    */
-  function resolve(inputs, context, index, info) {
-    var cacheable = true;
-    var i, ilen, value;
-    for (i = 0, ilen = inputs.length; i < ilen; ++i) {
-      value = inputs[i];
-      if (value === undefined) {
-        continue;
-      }
-      if (context !== undefined && typeof value === 'function') {
-        value = value(context);
-        cacheable = false;
-      }
-      if (index !== undefined && isArray(value)) {
-        value = value[index % value.length];
-        cacheable = false;
-      }
-      if (value !== undefined) {
-        if (info && !cacheable) {
-          info.cacheable = false;
-        }
-        return value;
-      }
+  function _arrayUnique(items) {
+    var set = new Set(items);
+    if (set.size === items.length) {
+      return items;
     }
-  }
-  /**
-   * @param minmax
-   * @param grace
-   * @param beginAtZero
-   * @private
-   */
-  function _addGrace(minmax, grace, beginAtZero) {
-    var min = minmax.min,
-      max = minmax.max;
-    var change = toDimension(grace, (max - min) / 2);
-    var keepZero = function keepZero(value, add) {
-      return beginAtZero && value === 0 ? 0 : value + add;
-    };
-    return {
-      min: keepZero(min, -Math.abs(change)),
-      max: keepZero(max, change)
-    };
-  }
-  function createContext(parentContext, context) {
-    return Object.assign(Object.create(parentContext), context);
+    return Array.from(set);
   }
 
   /**
@@ -3029,18 +2258,18 @@
         return s !== arr;
       });
       value = [];
-      var _iterator5 = _createForOfIteratorHelper$1(arr),
-        _step5;
+      var _iterator4 = _createForOfIteratorHelper$1(arr),
+        _step4;
       try {
-        for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
-          var item = _step5.value;
+        for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+          var item = _step4.value;
           var resolver = createSubResolver(scopes, _proxy, prop, item);
           value.push(_attachContext(resolver, _context, _subProxy && _subProxy[prop], descriptors));
         }
       } catch (err) {
-        _iterator5.e(err);
+        _iterator4.e(err);
       } finally {
-        _iterator5.f();
+        _iterator4.f();
       }
     }
     return value;
@@ -3048,16 +2277,16 @@
   function resolveFallback(fallback, prop, value) {
     return isFunction(fallback) ? fallback(prop, value) : fallback;
   }
-  var getScope = function getScope(key, parent) {
+  var getScope$1 = function getScope$1(key, parent) {
     return key === true ? parent : typeof key === 'string' ? resolveObjectKey(parent, key) : undefined;
   };
   function addScopes(set, parentScopes, key, parentFallback, value) {
-    var _iterator6 = _createForOfIteratorHelper$1(parentScopes),
-      _step6;
+    var _iterator5 = _createForOfIteratorHelper$1(parentScopes),
+      _step5;
     try {
-      for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
-        var parent = _step6.value;
-        var scope = getScope(key, parent);
+      for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
+        var parent = _step5.value;
+        var scope = getScope$1(key, parent);
         if (scope) {
           set.add(scope);
           var fallback = resolveFallback(scope._fallback, key, value);
@@ -3073,9 +2302,9 @@
         }
       }
     } catch (err) {
-      _iterator6.e(err);
+      _iterator5.e(err);
     } finally {
-      _iterator6.f();
+      _iterator5.f();
     }
     return false;
   }
@@ -3119,28 +2348,28 @@
   }
   function _resolveWithPrefixes(prop, prefixes, scopes, proxy) {
     var value;
-    var _iterator7 = _createForOfIteratorHelper$1(prefixes),
-      _step7;
+    var _iterator6 = _createForOfIteratorHelper$1(prefixes),
+      _step6;
     try {
-      for (_iterator7.s(); !(_step7 = _iterator7.n()).done;) {
-        var prefix = _step7.value;
+      for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
+        var prefix = _step6.value;
         value = _resolve(readKey(prefix, prop), scopes);
         if (typeof value !== 'undefined') {
           return needsSubResolver(prop, value) ? createSubResolver(scopes, proxy, prop, value) : value;
         }
       }
     } catch (err) {
-      _iterator7.e(err);
+      _iterator6.e(err);
     } finally {
-      _iterator7.f();
+      _iterator6.f();
     }
   }
   function _resolve(key, scopes) {
-    var _iterator8 = _createForOfIteratorHelper$1(scopes),
-      _step8;
+    var _iterator7 = _createForOfIteratorHelper$1(scopes),
+      _step7;
     try {
-      for (_iterator8.s(); !(_step8 = _iterator8.n()).done;) {
-        var scope = _step8.value;
+      for (_iterator7.s(); !(_step7 = _iterator7.n()).done;) {
+        var scope = _step7.value;
         if (!scope) {
           continue;
         }
@@ -3150,9 +2379,9 @@
         }
       }
     } catch (err) {
-      _iterator8.e(err);
+      _iterator7.e(err);
     } finally {
-      _iterator8.f();
+      _iterator7.f();
     }
   }
   function getKeysFromAllScopes(target) {
@@ -3164,30 +2393,30 @@
   }
   function resolveKeysFromAllScopes(scopes) {
     var set = new Set();
-    var _iterator9 = _createForOfIteratorHelper$1(scopes),
-      _step9;
+    var _iterator8 = _createForOfIteratorHelper$1(scopes),
+      _step8;
     try {
-      for (_iterator9.s(); !(_step9 = _iterator9.n()).done;) {
-        var scope = _step9.value;
-        var _iterator0 = _createForOfIteratorHelper$1(Object.keys(scope).filter(function (k) {
+      for (_iterator8.s(); !(_step8 = _iterator8.n()).done;) {
+        var scope = _step8.value;
+        var _iterator9 = _createForOfIteratorHelper$1(Object.keys(scope).filter(function (k) {
             return !k.startsWith('_');
           })),
-          _step0;
+          _step9;
         try {
-          for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
-            var key = _step0.value;
+          for (_iterator9.s(); !(_step9 = _iterator9.n()).done;) {
+            var key = _step9.value;
             set.add(key);
           }
         } catch (err) {
-          _iterator0.e(err);
+          _iterator9.e(err);
         } finally {
-          _iterator0.f();
+          _iterator9.f();
         }
       }
     } catch (err) {
-      _iterator9.e(err);
+      _iterator8.e(err);
     } finally {
-      _iterator9.f();
+      _iterator8.f();
     }
     return Array.from(set);
   }
@@ -3523,6 +2752,28 @@
   var round1 = function round1(v) {
     return Math.round(v * 10) / 10;
   };
+  /**
+   * Measures the content height the container has when the canvas is `height` pixels high.
+   * A container that takes its height from its content grows with the canvas, one with a
+   * height of its own does not. The canvas is restored before returning, and because it is
+   * only made higher, the document never gets shorter while measuring.
+   */
+  function getContainerHeightFor(canvas, height) {
+    var container = _getParentNode(canvas);
+    var canvasStyle = canvas.style;
+    if (!container || !canvasStyle) {
+      return undefined;
+    }
+    var previousHeight = canvasStyle.height;
+    canvasStyle.height = "".concat(height, "px");
+    var style = getComputedStyle(container);
+    var containerHeight = parseFloat(style.height);
+    if (style.boxSizing === 'border-box') {
+      containerHeight -= getPositionedStyle(style, 'padding').height + getPositionedStyle(style, 'border', 'width').height;
+    }
+    canvasStyle.height = previousHeight;
+    return isNaN(containerHeight) ? undefined : containerHeight;
+  }
   // eslint-disable-next-line complexity
   function getMaximumSize(canvas, bbWidth, bbHeight, aspectRatio) {
     var style = getComputedStyle(canvas);
@@ -3549,8 +2800,18 @@
     }
     var maintainHeight = bbWidth !== undefined || bbHeight !== undefined;
     if (maintainHeight && aspectRatio && containerSize.height && height > containerSize.height) {
-      height = containerSize.height;
-      width = round1(Math.floor(height * aspectRatio));
+      // The container is lower than the chart would be. That only limits the chart when the
+      // container does not grow with the canvas: the height of a container sized by its
+      // content is the previous height of the canvas, which would keep the chart from ever
+      // growing back (https://github.com/chartjs/Chart.js/issues/11005).
+      var available = getContainerHeightFor(canvas, height);
+      if (available === undefined) {
+        height = containerSize.height;
+        width = round1(Math.floor(height * aspectRatio));
+      } else if (available < height - 0.5) {
+        height = round1(available);
+        width = round1(Math.floor(height * aspectRatio));
+      }
     }
     return {
       width: width,
@@ -3625,6 +2886,289 @@
     var matches = value && value.match(/^(\d+)(\.\d+)?px$/);
     return matches ? +matches[1] : undefined;
   }
+  var atEdge = function atEdge(t) {
+    return t === 0 || t === 1;
+  };
+  var elasticIn = function elasticIn(t, s, p) {
+    return -(Math.pow(2, 10 * (t -= 1)) * Math.sin((t - s) * TAU / p));
+  };
+  var elasticOut = function elasticOut(t, s, p) {
+    return Math.pow(2, -10 * t) * Math.sin((t - s) * TAU / p) + 1;
+  };
+  /**
+   * Easing functions adapted from Robert Penner's easing equations.
+   * @namespace Chart.helpers.easing.effects
+   * @see http://www.robertpenner.com/easing/
+   */
+  var effects = {
+    linear: function linear(t) {
+      return t;
+    },
+    easeInQuad: function easeInQuad(t) {
+      return t * t;
+    },
+    easeOutQuad: function easeOutQuad(t) {
+      return -t * (t - 2);
+    },
+    easeInOutQuad: function easeInOutQuad(t) {
+      return (t /= 0.5) < 1 ? 0.5 * t * t : -0.5 * (--t * (t - 2) - 1);
+    },
+    easeInCubic: function easeInCubic(t) {
+      return t * t * t;
+    },
+    easeOutCubic: function easeOutCubic(t) {
+      return (t -= 1) * t * t + 1;
+    },
+    easeInOutCubic: function easeInOutCubic(t) {
+      return (t /= 0.5) < 1 ? 0.5 * t * t * t : 0.5 * ((t -= 2) * t * t + 2);
+    },
+    easeInQuart: function easeInQuart(t) {
+      return t * t * t * t;
+    },
+    easeOutQuart: function easeOutQuart(t) {
+      return -((t -= 1) * t * t * t - 1);
+    },
+    easeInOutQuart: function easeInOutQuart(t) {
+      return (t /= 0.5) < 1 ? 0.5 * t * t * t * t : -0.5 * ((t -= 2) * t * t * t - 2);
+    },
+    easeInQuint: function easeInQuint(t) {
+      return t * t * t * t * t;
+    },
+    easeOutQuint: function easeOutQuint(t) {
+      return (t -= 1) * t * t * t * t + 1;
+    },
+    easeInOutQuint: function easeInOutQuint(t) {
+      return (t /= 0.5) < 1 ? 0.5 * t * t * t * t * t : 0.5 * ((t -= 2) * t * t * t * t + 2);
+    },
+    easeInSine: function easeInSine(t) {
+      return -Math.cos(t * HALF_PI) + 1;
+    },
+    easeOutSine: function easeOutSine(t) {
+      return Math.sin(t * HALF_PI);
+    },
+    easeInOutSine: function easeInOutSine(t) {
+      return -0.5 * (Math.cos(PI * t) - 1);
+    },
+    easeInExpo: function easeInExpo(t) {
+      return t === 0 ? 0 : Math.pow(2, 10 * (t - 1));
+    },
+    easeOutExpo: function easeOutExpo(t) {
+      return t === 1 ? 1 : -Math.pow(2, -10 * t) + 1;
+    },
+    easeInOutExpo: function easeInOutExpo(t) {
+      return atEdge(t) ? t : t < 0.5 ? 0.5 * Math.pow(2, 10 * (t * 2 - 1)) : 0.5 * (-Math.pow(2, -10 * (t * 2 - 1)) + 2);
+    },
+    easeInCirc: function easeInCirc(t) {
+      return t >= 1 ? t : -(Math.sqrt(1 - t * t) - 1);
+    },
+    easeOutCirc: function easeOutCirc(t) {
+      return Math.sqrt(1 - (t -= 1) * t);
+    },
+    easeInOutCirc: function easeInOutCirc(t) {
+      return (t /= 0.5) < 1 ? -0.5 * (Math.sqrt(1 - t * t) - 1) : 0.5 * (Math.sqrt(1 - (t -= 2) * t) + 1);
+    },
+    easeInElastic: function easeInElastic(t) {
+      return atEdge(t) ? t : elasticIn(t, 0.075, 0.3);
+    },
+    easeOutElastic: function easeOutElastic(t) {
+      return atEdge(t) ? t : elasticOut(t, 0.075, 0.3);
+    },
+    easeInOutElastic: function easeInOutElastic(t) {
+      var s = 0.1125;
+      var p = 0.45;
+      return atEdge(t) ? t : t < 0.5 ? 0.5 * elasticIn(t * 2, s, p) : 0.5 + 0.5 * elasticOut(t * 2 - 1, s, p);
+    },
+    easeInBack: function easeInBack(t) {
+      var s = 1.70158;
+      return t * t * ((s + 1) * t - s);
+    },
+    easeOutBack: function easeOutBack(t) {
+      var s = 1.70158;
+      return (t -= 1) * t * ((s + 1) * t + s) + 1;
+    },
+    easeInOutBack: function easeInOutBack(t) {
+      var s = 1.70158;
+      if ((t /= 0.5) < 1) {
+        return 0.5 * (t * t * (((s *= 1.525) + 1) * t - s));
+      }
+      return 0.5 * ((t -= 2) * t * (((s *= 1.525) + 1) * t + s) + 2);
+    },
+    easeInBounce: function easeInBounce(t) {
+      return 1 - effects.easeOutBounce(1 - t);
+    },
+    easeOutBounce: function easeOutBounce(t) {
+      var m = 7.5625;
+      var d = 2.75;
+      if (t < 1 / d) {
+        return m * t * t;
+      }
+      if (t < 2 / d) {
+        return m * (t -= 1.5 / d) * t + 0.75;
+      }
+      if (t < 2.5 / d) {
+        return m * (t -= 2.25 / d) * t + 0.9375;
+      }
+      return m * (t -= 2.625 / d) * t + 0.984375;
+    },
+    easeInOutBounce: function easeInOutBounce(t) {
+      return t < 0.5 ? effects.easeInBounce(t * 2) * 0.5 : effects.easeOutBounce(t * 2 - 1) * 0.5 + 0.5;
+    }
+  };
+  function fontString(pixelSize, fontStyle, fontFamily) {
+    return fontStyle + ' ' + pixelSize + 'px ' + fontFamily;
+  }
+  /**
+  * Request animation polyfill
+  */
+  var requestAnimFrame = function () {
+    if (typeof window === 'undefined') {
+      return function (callback) {
+        return callback();
+      };
+    }
+    return window.requestAnimationFrame;
+  }();
+  /**
+   * Throttles calling `fn` once per animation frame
+   * Latest arguments are used on the actual call
+   */
+  function throttled(fn, thisArg) {
+    var argsToUse = [];
+    var ticking = false;
+    return function () {
+      for (var _len2 = arguments.length, args = new Array(_len2), _key2 = 0; _key2 < _len2; _key2++) {
+        args[_key2] = arguments[_key2];
+      }
+      // Save the args for use later
+      argsToUse = args;
+      if (!ticking) {
+        ticking = true;
+        requestAnimFrame.call(window, function () {
+          ticking = false;
+          fn.apply(thisArg, argsToUse);
+        });
+      }
+    };
+  }
+  /**
+   * Debounces calling `fn` for `delay` ms
+   */
+  function debounce(fn, delay) {
+    var timeout;
+    return function () {
+      for (var _len3 = arguments.length, args = new Array(_len3), _key3 = 0; _key3 < _len3; _key3++) {
+        args[_key3] = arguments[_key3];
+      }
+      if (delay) {
+        clearTimeout(timeout);
+        timeout = setTimeout.apply(void 0, [fn, delay].concat(args));
+      } else {
+        fn.apply(this, args);
+      }
+      return delay;
+    };
+  }
+  /**
+   * Converts 'start' to 'left', 'end' to 'right' and others to 'center'
+   * @private
+   */
+  var _toLeftRightCenter = function _toLeftRightCenter(align) {
+    return align === 'start' ? 'left' : align === 'end' ? 'right' : 'center';
+  };
+  /**
+   * Returns `start`, `end` or `(start + end) / 2` depending on `align`. Defaults to `center`
+   * @private
+   */
+  var _alignStartEnd = function _alignStartEnd(align, start, end) {
+    return align === 'start' ? start : align === 'end' ? end : (start + end) / 2;
+  };
+  /**
+   * Returns `left`, `right` or `(left + right) / 2` depending on `align`. Defaults to `left`
+   * @private
+   */
+  var _textX = function _textX(align, left, right, rtl) {
+    var check = rtl ? 'left' : 'right';
+    return align === check ? right : align === 'center' ? (left + right) / 2 : left;
+  };
+  /**
+   * Return start and count of visible points.
+   * @private
+   */
+  function _getStartAndCountOfVisiblePoints(meta, points, animationsDisabled) {
+    var pointCount = points.length;
+    var start = 0;
+    var count = pointCount;
+    if (meta._sorted) {
+      var iScale = meta.iScale,
+        vScale = meta.vScale,
+        _parsed = meta._parsed;
+      var spanGaps = meta.dataset ? meta.dataset.options ? meta.dataset.options.spanGaps : null : null;
+      var axis = iScale.axis;
+      var _iScale$getUserBounds = iScale.getUserBounds(),
+        min = _iScale$getUserBounds.min,
+        max = _iScale$getUserBounds.max,
+        minDefined = _iScale$getUserBounds.minDefined,
+        maxDefined = _iScale$getUserBounds.maxDefined;
+      if (minDefined) {
+        start = Math.min(
+        // @ts-expect-error Need to type _parsed
+        _lookupByKey(_parsed, axis, min).lo,
+        // @ts-expect-error Need to fix types on _lookupByKey
+        animationsDisabled ? pointCount : _lookupByKey(points, axis, iScale.getPixelForValue(min)).lo);
+        if (spanGaps) {
+          var distanceToDefinedLo = _parsed.slice(0, start + 1).reverse().findIndex(function (point) {
+            return !isNullOrUndef(point[vScale.axis]);
+          });
+          start -= Math.max(0, distanceToDefinedLo);
+        }
+        start = _limitValue(start, 0, pointCount - 1);
+      }
+      if (maxDefined) {
+        var end = Math.max(
+        // @ts-expect-error Need to type _parsed
+        _lookupByKey(_parsed, iScale.axis, max, true).hi + 1,
+        // @ts-expect-error Need to fix types on _lookupByKey
+        animationsDisabled ? 0 : _lookupByKey(points, axis, iScale.getPixelForValue(max), true).hi + 1);
+        if (spanGaps) {
+          var distanceToDefinedHi = _parsed.slice(end - 1).findIndex(function (point) {
+            return !isNullOrUndef(point[vScale.axis]);
+          });
+          end += Math.max(0, distanceToDefinedHi);
+        }
+        count = _limitValue(end, start, pointCount) - start;
+      } else {
+        count = pointCount - start;
+      }
+    }
+    return {
+      start: start,
+      count: count
+    };
+  }
+  /**
+   * Checks if the scale ranges have changed.
+   * @param {object} meta - dataset meta.
+   * @returns {boolean}
+   * @private
+   */
+  function _scaleRangesChanged(meta) {
+    var xScale = meta.xScale,
+      yScale = meta.yScale,
+      _scaleRanges = meta._scaleRanges;
+    var newRanges = {
+      xmin: xScale.min,
+      xmax: xScale.max,
+      ymin: yScale.min,
+      ymax: yScale.max
+    };
+    if (!_scaleRanges) {
+      meta._scaleRanges = newRanges;
+      return true;
+    }
+    var changed = _scaleRanges.xmin !== xScale.min || _scaleRanges.xmax !== xScale.max || _scaleRanges.ymin !== yScale.min || _scaleRanges.ymax !== yScale.max;
+    Object.assign(_scaleRanges, newRanges);
+    return changed;
+  }
 
   /**
    * @private
@@ -3662,6 +3206,566 @@
     var d = _pointInLine(a, b, t);
     var e = _pointInLine(b, c, t);
     return _pointInLine(d, e, t);
+  }
+  var intlCache = new Map();
+  function getNumberFormat(locale, options) {
+    options = options || {};
+    var cacheKey = locale + JSON.stringify(options);
+    var formatter = intlCache.get(cacheKey);
+    if (!formatter) {
+      formatter = new Intl.NumberFormat(locale, options);
+      intlCache.set(cacheKey, formatter);
+    }
+    return formatter;
+  }
+  function formatNumber(num, locale, options) {
+    return getNumberFormat(locale, options).format(num);
+  }
+  var numbers = ['x', 'y', 'borderWidth', 'radius', 'tension'];
+  var colors = ['color', 'borderColor', 'backgroundColor'];
+  function applyAnimationsDefaults(defaults) {
+    defaults.set('animation', {
+      delay: undefined,
+      duration: 1000,
+      easing: 'easeOutQuart',
+      fn: undefined,
+      from: undefined,
+      loop: undefined,
+      to: undefined,
+      type: undefined
+    });
+    defaults.describe('animation', {
+      _fallback: false,
+      _indexable: false,
+      _scriptable: function _scriptable(name) {
+        return name !== 'onProgress' && name !== 'onComplete' && name !== 'fn';
+      }
+    });
+    defaults.set('animations', {
+      colors: {
+        type: 'color',
+        properties: colors
+      },
+      numbers: {
+        type: 'number',
+        properties: numbers
+      }
+    });
+    defaults.describe('animations', {
+      _fallback: 'animation'
+    });
+    defaults.set('transitions', {
+      active: {
+        animation: {
+          duration: 400
+        }
+      },
+      resize: {
+        animation: {
+          duration: 0
+        }
+      },
+      show: {
+        animations: {
+          colors: {
+            from: 'transparent'
+          },
+          visible: {
+            type: 'boolean',
+            duration: 0
+          }
+        }
+      },
+      hide: {
+        animations: {
+          colors: {
+            to: 'transparent'
+          },
+          visible: {
+            type: 'boolean',
+            easing: 'linear',
+            fn: function fn(v) {
+              return v | 0;
+            }
+          }
+        }
+      }
+    });
+  }
+  function applyLayoutsDefaults(defaults) {
+    defaults.set('layout', {
+      autoPadding: true,
+      padding: {
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0
+      }
+    });
+  }
+  function applyNumberFormat(options, format) {
+    Object.assign(options, format);
+    if (options.minimumFractionDigits > options.maximumFractionDigits) {
+      if (format.minimumFractionDigits === undefined) {
+        options.minimumFractionDigits = options.maximumFractionDigits;
+      } else if (format.maximumFractionDigits === undefined) {
+        options.maximumFractionDigits = options.minimumFractionDigits;
+      }
+    }
+    return options;
+  }
+  var formatters$4 = {
+    values: function values(value) {
+      return isArray(value) ? value : '' + value;
+    },
+    numeric: function numeric(tickValue, index, ticks) {
+      var locale = this.chart.options.locale;
+      if (tickValue === 0) {
+        return formatNumber(0, locale, applyNumberFormat({
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 0
+        }, this.options.ticks.format));
+      }
+      var notation;
+      var delta = tickValue;
+      if (ticks.length > 1) {
+        var maxTick = Math.max(Math.abs(ticks[0].value), Math.abs(ticks[ticks.length - 1].value));
+        if (maxTick < 1e-4 || maxTick > 1e+15) {
+          notation = 'scientific';
+        }
+        delta = calculateDelta(tickValue, ticks);
+      }
+      var logDelta = log10(Math.abs(delta));
+      var numDecimal = isNaN(logDelta) ? 1 : Math.max(Math.min(-1 * Math.floor(logDelta), 20), 0);
+      var options = {
+        notation: notation,
+        minimumFractionDigits: numDecimal,
+        maximumFractionDigits: numDecimal
+      };
+      return formatNumber(tickValue, locale, applyNumberFormat(options, this.options.ticks.format));
+    },
+    logarithmic: function logarithmic(tickValue, index, ticks) {
+      if (tickValue === 0) {
+        return '0';
+      }
+      var remain = ticks[index].significand || tickValue / Math.pow(10, Math.floor(log10(tickValue)));
+      if ([1, 2, 3, 5, 10, 15].includes(remain) || index > 0.8 * ticks.length) {
+        return formatters$4.numeric.call(this, tickValue, index, ticks);
+      }
+      return '';
+    }
+  };
+  function calculateDelta(tickValue, ticks) {
+    var delta = ticks.length > 3 ? ticks[2].value - ticks[1].value : ticks[1].value - ticks[0].value;
+    if (Math.abs(delta) >= 1 && tickValue !== Math.floor(tickValue)) {
+      delta = tickValue - Math.floor(tickValue);
+    }
+    return delta;
+  }
+  var Ticks = {
+    formatters: formatters$4
+  };
+  function applyScaleDefaults(defaults) {
+    defaults.set('scale', {
+      display: true,
+      offset: false,
+      reverse: false,
+      beginAtZero: false,
+      bounds: 'ticks',
+      clip: true,
+      grace: 0,
+      grid: {
+        display: true,
+        lineWidth: 1,
+        drawOnChartArea: true,
+        drawTicks: true,
+        tickLength: 8,
+        tickWidth: function tickWidth(_ctx, options) {
+          return options.lineWidth;
+        },
+        tickColor: function tickColor(_ctx, options) {
+          return options.color;
+        },
+        offset: false
+      },
+      border: {
+        display: true,
+        dash: [],
+        dashOffset: 0.0,
+        width: 1
+      },
+      title: {
+        display: false,
+        text: '',
+        padding: {
+          top: 4,
+          bottom: 4
+        }
+      },
+      ticks: {
+        minRotation: 0,
+        maxRotation: 50,
+        mirror: false,
+        textStrokeWidth: 0,
+        textStrokeColor: '',
+        padding: 3,
+        display: true,
+        autoSkip: true,
+        autoSkipPadding: 3,
+        labelOffset: 0,
+        callback: Ticks.formatters.values,
+        minor: {},
+        major: {},
+        align: 'center',
+        crossAlign: 'near',
+        showLabelBackdrop: false,
+        backdropColor: 'rgba(255, 255, 255, 0.75)',
+        backdropPadding: 2
+      }
+    });
+    defaults.route('scale.ticks', 'color', '', 'color');
+    defaults.route('scale.grid', 'color', '', 'borderColor');
+    defaults.route('scale.border', 'color', '', 'borderColor');
+    defaults.route('scale.title', 'color', '', 'color');
+    defaults.describe('scale', {
+      _fallback: false,
+      _scriptable: function _scriptable(name) {
+        return !name.startsWith('before') && !name.startsWith('after') && name !== 'callback' && name !== 'parser';
+      },
+      _indexable: function _indexable(name) {
+        return name !== 'borderDash' && name !== 'tickBorderDash' && name !== 'dash';
+      }
+    });
+    defaults.describe('scales', {
+      _fallback: 'scale'
+    });
+    defaults.describe('scale.ticks', {
+      _scriptable: function _scriptable(name) {
+        return name !== 'backdropPadding' && name !== 'callback';
+      },
+      _indexable: function _indexable(name) {
+        return name !== 'backdropPadding';
+      }
+    });
+  }
+  var overrides = Object.create(null);
+  var descriptors = Object.create(null);
+  function getScope(node, key) {
+    if (!key) {
+      return node;
+    }
+    var keys = key.split('.');
+    for (var i = 0, n = keys.length; i < n; ++i) {
+      var k = keys[i];
+      node = node[k] || (node[k] = Object.create(null));
+    }
+    return node;
+  }
+  function _set(root, scope, values) {
+    if (typeof scope === 'string') {
+      return merge(getScope(root, scope), values);
+    }
+    return merge(getScope(root, ''), scope);
+  }
+  var Defaults = /*#__PURE__*/function () {
+    function Defaults(_descriptors, _appliers) {
+      _classCallCheck$1(this, Defaults);
+      this.animation = undefined;
+      this.backgroundColor = 'rgba(0,0,0,0.1)';
+      this.borderColor = 'rgba(0,0,0,0.1)';
+      this.color = '#666';
+      this.datasets = {};
+      this.devicePixelRatio = function (context) {
+        return context.chart.platform.getDevicePixelRatio();
+      };
+      this.elements = {};
+      this.events = ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'];
+      this.font = {
+        family: "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif",
+        size: 12,
+        style: 'normal',
+        lineHeight: 1.2,
+        weight: null
+      };
+      this.hover = {};
+      this.hoverBackgroundColor = function (ctx, options) {
+        return getHoverColor(options.backgroundColor);
+      };
+      this.hoverBorderColor = function (ctx, options) {
+        return getHoverColor(options.borderColor);
+      };
+      this.hoverColor = function (ctx, options) {
+        return getHoverColor(options.color);
+      };
+      this.indexAxis = 'x';
+      this.interaction = {
+        mode: 'nearest',
+        intersect: true,
+        includeInvisible: false
+      };
+      this.maintainAspectRatio = true;
+      this.onHover = null;
+      this.onClick = null;
+      this.parsing = true;
+      this.plugins = {};
+      this.responsive = true;
+      this.scale = undefined;
+      this.scales = {};
+      this.showLine = true;
+      this.drawActiveElementsOnTop = true;
+      this.describe(_descriptors);
+      this.apply(_appliers);
+    }
+    return _createClass$1(Defaults, [{
+      key: "set",
+      value: function set(scope, values) {
+        return _set(this, scope, values);
+      }
+    }, {
+      key: "get",
+      value: function get(scope) {
+        return getScope(this, scope);
+      }
+    }, {
+      key: "describe",
+      value: function describe(scope, values) {
+        return _set(descriptors, scope, values);
+      }
+    }, {
+      key: "override",
+      value: function override(scope, values) {
+        return _set(overrides, scope, values);
+      }
+    }, {
+      key: "route",
+      value: function route(scope, name, targetScope, targetName) {
+        var scopeObject = getScope(this, scope);
+        var targetScopeObject = getScope(this, targetScope);
+        var privateName = '_' + name;
+        Object.defineProperties(scopeObject, _defineProperty$1(_defineProperty$1({}, privateName, {
+          value: scopeObject[name],
+          writable: true
+        }), name, {
+          enumerable: true,
+          get: function get() {
+            var local = this[privateName];
+            var target = targetScopeObject[targetName];
+            if (isObject(local)) {
+              return Object.assign({}, target, local);
+            }
+            return valueOrDefault(local, target);
+          },
+          set: function set(value) {
+            this[privateName] = value;
+          }
+        }));
+      }
+    }, {
+      key: "apply",
+      value: function apply(appliers) {
+        var _this = this;
+        appliers.forEach(function (apply) {
+          return apply(_this);
+        });
+      }
+    }]);
+  }();
+  var defaults = /* #__PURE__ */new Defaults({
+    _scriptable: function _scriptable(name) {
+      return !name.startsWith('on');
+    },
+    _indexable: function _indexable(name) {
+      return name !== 'events';
+    },
+    hover: {
+      _fallback: 'interaction'
+    },
+    interaction: {
+      _scriptable: false,
+      _indexable: false
+    }
+  }, [applyAnimationsDefaults, applyLayoutsDefaults, applyScaleDefaults]);
+  var LINE_HEIGHT = /^(normal|(\d+(?:\.\d+)?)(px|em|%)?)$/;
+  var FONT_STYLE = /^(normal|italic|initial|inherit|unset|(oblique( -?[0-9]?[0-9]deg)?))$/;
+  /**
+   * @alias Chart.helpers.options
+   * @namespace
+   */ /**
+      * Converts the given line height `value` in pixels for a specific font `size`.
+      * @param value - The lineHeight to parse (eg. 1.6, '14px', '75%', '1.6em').
+      * @param size - The font size (in pixels) used to resolve relative `value`.
+      * @returns The effective line height in pixels (size * 1.2 if value is invalid).
+      * @see https://developer.mozilla.org/en-US/docs/Web/CSS/line-height
+      * @since 2.7.0
+      */
+  function toLineHeight(value, size) {
+    var matches = ('' + value).match(LINE_HEIGHT);
+    if (!matches || matches[1] === 'normal') {
+      return size * 1.2;
+    }
+    value = +matches[2];
+    switch (matches[3]) {
+      case 'px':
+        return value;
+      case '%':
+        value /= 100;
+        break;
+    }
+    return size * value;
+  }
+  var numberOrZero = function numberOrZero(v) {
+    return +v || 0;
+  };
+  function _readValueToProps(value, props) {
+    var ret = {};
+    var objProps = isObject(props);
+    var keys = objProps ? Object.keys(props) : props;
+    var read = isObject(value) ? objProps ? function (prop) {
+      return valueOrDefault(value[prop], value[props[prop]]);
+    } : function (prop) {
+      return value[prop];
+    } : function () {
+      return value;
+    };
+    var _iterator0 = _createForOfIteratorHelper$1(keys),
+      _step0;
+    try {
+      for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
+        var prop = _step0.value;
+        ret[prop] = numberOrZero(read(prop));
+      }
+    } catch (err) {
+      _iterator0.e(err);
+    } finally {
+      _iterator0.f();
+    }
+    return ret;
+  }
+  /**
+   * Converts the given value into a TRBL object.
+   * @param value - If a number, set the value to all TRBL component,
+   *  else, if an object, use defined properties and sets undefined ones to 0.
+   *  x / y are shorthands for same value for left/right and top/bottom.
+   * @returns The padding values (top, right, bottom, left)
+   * @since 3.0.0
+   */
+  function toTRBL(value) {
+    return _readValueToProps(value, {
+      top: 'y',
+      right: 'x',
+      bottom: 'y',
+      left: 'x'
+    });
+  }
+  /**
+   * Converts the given value into a TRBL corners object (similar with css border-radius).
+   * @param value - If a number, set the value to all TRBL corner components,
+   *  else, if an object, use defined properties and sets undefined ones to 0.
+   * @returns The TRBL corner values (topLeft, topRight, bottomLeft, bottomRight)
+   * @since 3.0.0
+   */
+  function toTRBLCorners(value) {
+    return _readValueToProps(value, ['topLeft', 'topRight', 'bottomLeft', 'bottomRight']);
+  }
+  /**
+   * Converts the given value into a padding object with pre-computed width/height.
+   * @param value - If a number, set the value to all TRBL component,
+   *  else, if an object, use defined properties and sets undefined ones to 0.
+   *  x / y are shorthands for same value for left/right and top/bottom.
+   * @returns The padding values (top, right, bottom, left, width, height)
+   * @since 2.7.0
+   */
+  function toPadding(value) {
+    var obj = toTRBL(value);
+    obj.width = obj.left + obj.right;
+    obj.height = obj.top + obj.bottom;
+    return obj;
+  }
+  /**
+   * Parses font options and returns the font object.
+   * @param options - A object that contains font options to be parsed.
+   * @param fallback - A object that contains fallback font options.
+   * @return The font object.
+   * @private
+   */
+  function toFont(options, fallback) {
+    options = options || {};
+    fallback = fallback || defaults.font;
+    var size = valueOrDefault(options.size, fallback.size);
+    if (typeof size === 'string') {
+      size = parseInt(size, 10);
+    }
+    var style = valueOrDefault(options.style, fallback.style);
+    if (style && !('' + style).match(FONT_STYLE)) {
+      console.warn('Invalid font style specified: "' + style + '"');
+      style = undefined;
+    }
+    var font = {
+      family: valueOrDefault(options.family, fallback.family),
+      lineHeight: toLineHeight(valueOrDefault(options.lineHeight, fallback.lineHeight), size),
+      size: size,
+      style: style,
+      weight: valueOrDefault(options.weight, fallback.weight),
+      string: ''
+    };
+    font.string = toFontString(font);
+    return font;
+  }
+  /**
+   * Evaluates the given `inputs` sequentially and returns the first defined value.
+   * @param inputs - An array of values, falling back to the last value.
+   * @param context - If defined and the current value is a function, the value
+   * is called with `context` as first argument and the result becomes the new input.
+   * @param index - If defined and the current value is an array, the value
+   * at `index` become the new input.
+   * @param info - object to return information about resolution in
+   * @param info.cacheable - Will be set to `false` if option is not cacheable.
+   * @since 2.7.0
+   */
+  function resolve(inputs, context, index, info) {
+    var cacheable = true;
+    var i, ilen, value;
+    for (i = 0, ilen = inputs.length; i < ilen; ++i) {
+      value = inputs[i];
+      if (value === undefined) {
+        continue;
+      }
+      if (context !== undefined && typeof value === 'function') {
+        value = value(context);
+        cacheable = false;
+      }
+      if (index !== undefined && isArray(value)) {
+        value = value[index % value.length];
+        cacheable = false;
+      }
+      if (value !== undefined) {
+        if (info && !cacheable) {
+          info.cacheable = false;
+        }
+        return value;
+      }
+    }
+  }
+  /**
+   * @param minmax
+   * @param grace
+   * @param beginAtZero
+   * @private
+   */
+  function _addGrace(minmax, grace, beginAtZero) {
+    var min = minmax.min,
+      max = minmax.max;
+    var change = toDimension(grace, (max - min) / 2);
+    var keepZero = function keepZero(value, add) {
+      return beginAtZero && value === 0 ? 0 : value + add;
+    };
+    return {
+      min: keepZero(min, -Math.abs(change)),
+      max: keepZero(max, change)
+    };
+  }
+  function createContext(parentContext, context) {
+    return Object.assign(Object.create(parentContext), context);
   }
   var getRightToLeftAdapter = function getRightToLeftAdapter(rectX, width) {
     return {
@@ -5397,7 +5501,7 @@
           this._sync(['_removeElements', start, count]);
         }
         var newCount = arguments.length - 2;
-        if (newCount) {
+        if (newCount > 0) {
           this._sync(['_insertElements', start, newCount]);
         }
       }
@@ -7627,7 +7731,6 @@
         var layout = _step7.value;
         var box = layout.box;
         var stack = stacks[layout.stack] || {
-          count: 1,
           placed: 0,
           weight: 1
         };
@@ -8608,7 +8711,14 @@
           this.beforeDataLimits();
           this.determineDataLimits();
           this.afterDataLimits();
-          this._range = _addGrace(this, grace, beginAtZero);
+          var range = _addGrace(this, grace, beginAtZero);
+          var _this$getUserBounds2 = this.getUserBounds(),
+            minDefined = _this$getUserBounds2.minDefined,
+            maxDefined = _this$getUserBounds2.maxDefined;
+          this._range = {
+            min: minDefined ? this.min : range.min,
+            max: maxDefined ? this.max : range.max
+          };
           this._dataLimitsCached = true;
         }
         this.beforeBuildTicks();
@@ -9257,6 +9367,8 @@
           }
         }
         var labelSizes = this._getLabelSizes();
+        var lastTick = ticks.length - 1;
+        var firstTickOnRight = lastTick > 0 && this.getPixelForTick(0) > this.getPixelForTick(lastTick);
         for (i = 0, ilen = ticks.length; i < ilen; ++i) {
           tick = ticks[i];
           label = tick.label;
@@ -9274,9 +9386,9 @@
             x = pixel;
             if (textAlign === 'inner') {
               if (i === ilen - 1) {
-                tickTextAlign = !this.options.reverse ? 'right' : 'left';
+                tickTextAlign = !firstTickOnRight ? 'right' : 'left';
               } else if (i === 0) {
-                tickTextAlign = !this.options.reverse ? 'left' : 'right';
+                tickTextAlign = !firstTickOnRight ? 'left' : 'right';
               } else {
                 tickTextAlign = 'center';
               }
@@ -9323,19 +9435,12 @@
                 top -= height;
                 break;
             }
-            switch (textAlign) {
+            switch (tickTextAlign) {
               case 'center':
                 left -= width / 2;
                 break;
               case 'right':
                 left -= width;
-                break;
-              case 'inner':
-                if (i === ilen - 1) {
-                  left -= width;
-                } else if (i > 0) {
-                  left -= width / 2;
-                }
                 break;
             }
             backdrop = {
@@ -10522,7 +10627,7 @@
     }
     return false;
   }
-  var version = "4.6.1";
+  var version = "4.6.2";
   var KNOWN_POSITIONS = ['top', 'bottom', 'left', 'right', 'chartArea'];
   function positionIsHorizontal(position, axis) {
     return position === 'top' || position === 'bottom' || KNOWN_POSITIONS.indexOf(position) === -1 && axis === 'x';
@@ -10737,7 +10842,9 @@
         });
         callback(options.onResize, [this, newSize], this);
         if (this.attached) {
-          if (this._doResize(mode)) {
+          if (mode === 'attach' || !this.chartArea) {
+            this.update(mode);
+          } else if (this._doResize(mode)) {
             this.render();
           }
         }
@@ -11470,6 +11577,9 @@
             element: meta.data[index],
             index: index
           };
+        }).filter(function (_ref5) {
+          var element = _ref5.element;
+          return element;
         });
         var changed = !_elementsEqual(active, lastActive);
         if (changed) {
@@ -12079,10 +12189,10 @@
       loop = _pathVars.loop,
       ilen = _pathVars.ilen;
     var lineMethod = getLineMethod(options);
-    var _ref5 = params || {},
-      _ref5$move = _ref5.move,
-      move = _ref5$move === void 0 ? true : _ref5$move,
-      reverse = _ref5.reverse;
+    var _ref6 = params || {},
+      _ref6$move = _ref6.move,
+      move = _ref6$move === void 0 ? true : _ref6$move,
+      reverse = _ref6.reverse;
     var i, point, prev;
     for (i = 0; i <= ilen; ++i) {
       point = points[(start + (reverse ? ilen - i : i)) % count];
@@ -12108,10 +12218,10 @@
       count = _pathVars2.count,
       start = _pathVars2.start,
       ilen = _pathVars2.ilen;
-    var _ref6 = params || {},
-      _ref6$move = _ref6.move,
-      move = _ref6$move === void 0 ? true : _ref6$move,
-      reverse = _ref6.reverse;
+    var _ref7 = params || {},
+      _ref7$move = _ref7.move,
+      move = _ref7$move === void 0 ? true : _ref7$move,
+      reverse = _ref7.reverse;
     var avgX = 0;
     var countX = 0;
     var i, point, prevX, minY, maxY, lastY;
@@ -13061,16 +13171,16 @@
     };
   }
   function _pointsFromSegments(boundary, line) {
-    var _ref7 = boundary || {},
-      _ref7$x = _ref7.x,
-      x = _ref7$x === void 0 ? null : _ref7$x,
-      _ref7$y = _ref7.y,
-      y = _ref7$y === void 0 ? null : _ref7$y;
+    var _ref8 = boundary || {},
+      _ref8$x = _ref8.x,
+      x = _ref8$x === void 0 ? null : _ref8$x,
+      _ref8$y = _ref8.y,
+      y = _ref8$y === void 0 ? null : _ref8$y;
     var linePoints = line.points;
     var points = [];
-    line.segments.forEach(function (_ref8) {
-      var start = _ref8.start,
-        end = _ref8.end;
+    line.segments.forEach(function (_ref9) {
+      var start = _ref9.start,
+        end = _ref9.end;
       end = _findSegmentEnd(start, end, linePoints);
       var first = linePoints[start];
       var last = linePoints[end];
@@ -13413,11 +13523,11 @@
     var lineOpts = line.options;
     var fillOption = lineOpts.fill;
     var color = lineOpts.backgroundColor;
-    var _ref9 = fillOption || {},
-      _ref9$above = _ref9.above,
-      above = _ref9$above === void 0 ? color : _ref9$above,
-      _ref9$below = _ref9.below,
-      below = _ref9$below === void 0 ? color : _ref9$below;
+    var _ref0 = fillOption || {},
+      _ref0$above = _ref0.above,
+      above = _ref0$above === void 0 ? color : _ref0$above,
+      _ref0$below = _ref0.below,
+      below = _ref0$below === void 0 ? color : _ref0$below;
     var meta = chart.getDatasetMeta(index);
     var clip = getDatasetClipArea(chart, meta);
     if (target && line.points.length) {
@@ -13637,10 +13747,10 @@
   }
   function clipBounds(ctx, scale, clip, bounds) {
     var chartArea = scale.chart.chartArea;
-    var _ref0 = bounds || {},
-      property = _ref0.property,
-      start = _ref0.start,
-      end = _ref0.end;
+    var _ref1 = bounds || {},
+      property = _ref1.property,
+      start = _ref1.start,
+      end = _ref1.end;
     if (property === 'x' || property === 'y') {
       var left, top, right, bottom;
       if (property === 'x') {
@@ -14211,7 +14321,7 @@
         if (!isListened(e.type, opts)) {
           return;
         }
-        var hoveredItem = this._getLegendItemAt(e.x, e.y);
+        var hoveredItem = e.type === 'mouseout' ? null : this._getLegendItemAt(e.x, e.y);
         if (e.type === 'mousemove' || e.type === 'mouseout') {
           var previous = this._hoveredItem;
           var sameItem = itemsEqual(previous, hoveredItem);
@@ -14238,12 +14348,10 @@
   }
   function calculateItemWidth(legendItem, boxWidth, labelFont, ctx) {
     var legendItemText = legendItem.text;
-    if (legendItemText && typeof legendItemText !== 'string') {
-      legendItemText = legendItemText.reduce(function (a, b) {
-        return a.length > b.length ? a : b;
-      });
-    }
-    return boxWidth + labelFont.size / 2 + ctx.measureText(legendItemText).width;
+    var textWidth = legendItemText && typeof legendItemText !== 'string' ? legendItemText.reduce(function (width, line) {
+      return Math.max(width, ctx.measureText(line).width);
+    }, 0) : ctx.measureText(legendItemText).width;
+    return boxWidth + labelFont.size / 2 + textWidth;
   }
   function calculateItemHeight(_itemHeight, legendItem, fontLineHeight) {
     var itemHeight = _itemHeight;
@@ -14334,18 +14442,20 @@
           return chart._getSortedDatasetMetas().map(function (meta) {
             var style = meta.controller.getStyle(usePointStyle ? 0 : undefined);
             var borderWidth = toPadding(style.borderWidth);
+            var itemPointStyle = pointStyle || style.pointStyle;
+            var dashStyle = usePointStyle && itemPointStyle === 'line' ? meta.controller.getStyle(undefined) : style;
             return {
               text: datasets[meta.index].label,
               fillStyle: style.backgroundColor,
               fontColor: color,
               hidden: !meta.visible,
               lineCap: style.borderCapStyle,
-              lineDash: style.borderDash,
-              lineDashOffset: style.borderDashOffset,
+              lineDash: dashStyle.borderDash,
+              lineDashOffset: dashStyle.borderDashOffset,
               lineJoin: style.borderJoinStyle,
               lineWidth: (borderWidth.width + borderWidth.height) / 4,
               strokeStyle: style.borderColor,
-              pointStyle: pointStyle || style.pointStyle,
+              pointStyle: itemPointStyle,
               rotation: style.rotation,
               textAlign: textAlign || style.textAlign,
               borderRadius: useBorderRadius && (borderRadius || style.borderRadius),
@@ -15465,9 +15575,9 @@
       value: function setActiveElements(activeElements, eventPosition) {
         var _this32 = this;
         var lastActive = this._active;
-        var active = activeElements.map(function (_ref1) {
-          var datasetIndex = _ref1.datasetIndex,
-            index = _ref1.index;
+        var active = activeElements.map(function (_ref10) {
+          var datasetIndex = _ref10.datasetIndex,
+            index = _ref10.index;
           var meta = _this32.chart.getDatasetMeta(datasetIndex);
           if (!meta) {
             throw new Error('Cannot find a dataset at index ' + datasetIndex);
@@ -15477,6 +15587,9 @@
             element: meta.data[index],
             index: index
           };
+        }).filter(function (_ref11) {
+          var element = _ref11.element;
+          return element;
         });
         var changed = !_elementsEqual(lastActive, active);
         var positionChanged = this._positionChanged(active, eventPosition);
@@ -15522,7 +15635,8 @@
         }
         if (!inChartArea) {
           return lastActive.filter(function (i) {
-            return _this33.chart.data.datasets[i.datasetIndex] && _this33.chart.getDatasetMeta(i.datasetIndex).controller.getParsed(i.index) !== undefined;
+            var controller = _this33.chart.data.datasets[i.datasetIndex] && _this33.chart.getDatasetMeta(i.datasetIndex).controller;
+            return controller && controller.getParsed(i.index) !== undefined;
           });
         }
         var active = this.chart.getElementsAtEventForMode(e, options.mode, options, replay);
@@ -15743,6 +15857,13 @@
         _superPropGet(CategoryScale, "init", this, 3)([scaleOptions]);
       }
     }, {
+      key: "beforeLayout",
+      value: function beforeLayout() {
+        _superPropGet(CategoryScale, "beforeLayout", this, 3)([]);
+        this._userMin = this.parse(this.options.min);
+        this._userMax = this.parse(this.options.max);
+      }
+    }, {
       key: "parse",
       value: function parse(raw, index) {
         if (isNullOrUndef(raw)) {
@@ -15755,9 +15876,9 @@
     }, {
       key: "determineDataLimits",
       value: function determineDataLimits() {
-        var _this$getUserBounds2 = this.getUserBounds(),
-          minDefined = _this$getUserBounds2.minDefined,
-          maxDefined = _this$getUserBounds2.maxDefined;
+        var _this$getUserBounds3 = this.getUserBounds(),
+          minDefined = _this$getUserBounds3.minDefined,
+          maxDefined = _this$getUserBounds3.maxDefined;
         var _this$getMinMax = this.getMinMax(true),
           min = _this$getMinMax.min,
           max = _this$getMinMax.max;
@@ -15876,8 +15997,9 @@
       spacing = Math.ceil(spacing * factor) / factor;
     }
     if (bounds === 'ticks') {
-      niceMin = Math.floor(rmin / spacing) * spacing;
-      niceMax = Math.ceil(rmax / spacing) * spacing;
+      var spacingFactor = Math.pow(10, _decimalPlaces(spacing));
+      niceMin = Math.round(Math.floor(rmin / spacing) * spacing * spacingFactor) / spacingFactor;
+      niceMax = Math.round(Math.ceil(rmax / spacing) * spacing * spacingFactor) / spacingFactor;
     } else {
       niceMin = rmin;
       niceMax = rmax;
@@ -15944,9 +16066,9 @@
     }
     return ticks;
   }
-  function relativeLabelSize(value, minSpacing, _ref10) {
-    var horizontal = _ref10.horizontal,
-      minRotation = _ref10.minRotation;
+  function relativeLabelSize(value, minSpacing, _ref12) {
+    var horizontal = _ref12.horizontal,
+      minRotation = _ref12.minRotation;
     var rad = toRadians(minRotation);
     var ratio = (horizontal ? Math.sin(rad) : Math.cos(rad)) || 0.001;
     var length = 0.75 * minSpacing * ('' + value).length;
@@ -15980,9 +16102,9 @@
       key: "handleTickRangeOptions",
       value: function handleTickRangeOptions() {
         var beginAtZero = this.options.beginAtZero;
-        var _this$getUserBounds3 = this.getUserBounds(),
-          minDefined = _this$getUserBounds3.minDefined,
-          maxDefined = _this$getUserBounds3.maxDefined;
+        var _this$getUserBounds4 = this.getUserBounds(),
+          minDefined = _this$getUserBounds4.minDefined,
+          maxDefined = _this$getUserBounds4.maxDefined;
         var min = this.min,
           max = this.max;
         var setMin = function setMin(v) {
@@ -16166,9 +16288,9 @@
     }
     return Math.min(rangeExp, log10Floor(min));
   }
-  function generateTicks(generationOptions, _ref11) {
-    var min = _ref11.min,
-      max = _ref11.max;
+  function generateTicks(generationOptions, _ref13) {
+    var min = _ref13.min,
+      max = _ref13.max;
     min = finiteOrDefault(generationOptions.min, min);
     var ticks = [];
     var minExp = log10Floor(min);
@@ -16247,9 +16369,9 @@
     }, {
       key: "handleTickRangeOptions",
       value: function handleTickRangeOptions() {
-        var _this$getUserBounds4 = this.getUserBounds(),
-          minDefined = _this$getUserBounds4.minDefined,
-          maxDefined = _this$getUserBounds4.maxDefined;
+        var _this$getUserBounds5 = this.getUserBounds(),
+          minDefined = _this$getUserBounds5.minDefined,
+          maxDefined = _this$getUserBounds5.maxDefined;
         var min = this.min;
         var max = this.max;
         var setMin = function setMin(v) {
@@ -16264,14 +16386,14 @@
             setMax(10);
           } else {
             setMin(changeExponent(min, -1));
-            setMax(changeExponent(max, +1));
+            setMax(changeExponent(max, 1));
           }
         }
         if (min <= 0) {
           setMin(changeExponent(max, -1));
         }
         if (max <= 0) {
-          setMax(changeExponent(min, +1));
+          setMax(changeExponent(min, 1));
         }
         this.min = min;
         this.max = max;
@@ -17099,11 +17221,11 @@
         var options = this.options;
         var adapter = this._adapter;
         var unit = options.time.unit || 'day';
-        var _this$getUserBounds5 = this.getUserBounds(),
-          min = _this$getUserBounds5.min,
-          max = _this$getUserBounds5.max,
-          minDefined = _this$getUserBounds5.minDefined,
-          maxDefined = _this$getUserBounds5.maxDefined;
+        var _this$getUserBounds6 = this.getUserBounds(),
+          min = _this$getUserBounds6.min,
+          max = _this$getUserBounds6.max,
+          minDefined = _this$getUserBounds6.minDefined,
+          maxDefined = _this$getUserBounds6.maxDefined;
         function _applyBounds(bounds) {
           if (!minDefined && !isNaN(bounds.min)) {
             min = Math.min(min, bounds.min);
@@ -17293,7 +17415,7 @@
       key: "getValueForPixel",
       value: function getValueForPixel(pixel) {
         var offsets = this._offsets;
-        var pos = this.getDecimalForPixel(pixel) / offsets.factor - offsets.end;
+        var pos = this.getDecimalForPixel(pixel) / offsets.factor - offsets.start;
         return this.min + pos * (this.max - this.min);
       }
     }, {
@@ -17509,7 +17631,7 @@
       key: "getValueForPixel",
       value: function getValueForPixel(pixel) {
         var offsets = this._offsets;
-        var decimal = this.getDecimalForPixel(pixel) / offsets.factor - offsets.end;
+        var decimal = this.getDecimalForPixel(pixel) / offsets.factor - offsets.start;
         return interpolate(this._table, decimal * this._tableRange + this._minPos, true);
       }
     }]);
