@@ -1,5 +1,5 @@
 /*!
- * Chart.js v4.6.2
+ * Chart.js v4.6.3
  * https://www.chartjs.org
  * (c) 2026 Chart.js Contributors
  * Released under the MIT License
@@ -992,36 +992,16 @@
   function getHoverColor(value) {
     return isPatternOrGradient(value) ? value : new Color(value).saturate(0.5).darken(0.1).hexString();
   }
-
-  /**
-   * @namespace Chart.helpers
-   */ /**
-      * An empty function that can be used, for example, for optional callback.
-      */
-  function noop() {
-    /* noop */}
-  /**
-   * Returns a unique id, sequentially generated from a global variable.
-   */
+  function noop() {}
   var uid = function () {
     var id = 0;
     return function () {
       return id++;
     };
   }();
-  /**
-   * Returns true if `value` is neither null nor undefined, else returns false.
-   * @param value - The value to test.
-   * @since 2.7.0
-   */
   function isNullOrUndef(value) {
     return value === null || value === undefined;
   }
-  /**
-   * Returns true if `value` is an array (including typed arrays), else returns false.
-   * @param value - The value to test.
-   * @function
-   */
   function isArray(value) {
     if (Array.isArray && Array.isArray(value)) {
       return true;
@@ -1032,34 +1012,15 @@
     }
     return false;
   }
-  /**
-   * Returns true if `value` is an object (excluding null), else returns false.
-   * @param value - The value to test.
-   * @since 2.7.0
-   */
   function isObject(value) {
     return value !== null && Object.prototype.toString.call(value) === '[object Object]';
   }
-  /**
-   * Returns true if `value` is a finite number, else returns false
-   * @param value  - The value to test.
-   */
   function isNumberFinite(value) {
     return (typeof value === 'number' || value instanceof Number) && isFinite(+value);
   }
-  /**
-   * Returns `value` if finite, else returns `defaultValue`.
-   * @param value - The value to return if defined.
-   * @param defaultValue - The value to return if `value` is not finite.
-   */
   function finiteOrDefault(value, defaultValue) {
     return isNumberFinite(value) ? value : defaultValue;
   }
-  /**
-   * Returns `value` if defined, else returns `defaultValue`.
-   * @param value - The value to return if defined.
-   * @param defaultValue - The value to return if `value` is undefined.
-   */
   function valueOrDefault(value, defaultValue) {
     return typeof value === 'undefined' ? defaultValue : value;
   }
@@ -1069,17 +1030,11 @@
   var toDimension = function toDimension(value, dimension) {
     return typeof value === 'string' && value.endsWith('%') ? parseFloat(value) / 100 * dimension : +value;
   };
-  /**
-   * Calls `fn` with the given `args` in the scope defined by `thisArg` and returns the
-   * value returned by `fn`. If `fn` is not a function, this method returns undefined.
-   * @param fn - The function to call.
-   * @param args - The arguments with which `fn` should be called.
-   * @param [thisArg] - The value of `this` provided for the call to `fn`.
-   */
   function callback(fn, args, thisArg) {
     if (fn && typeof fn.call === 'function') {
       return fn.apply(thisArg, args);
     }
+    return undefined;
   }
   function each(loopable, fn, thisArg, reverse) {
     var i, len, keys;
@@ -1102,12 +1057,6 @@
       }
     }
   }
-  /**
-   * Returns true if the `a0` and `a1` arrays have the same content, else returns false.
-   * @param a0 - The array to compare
-   * @param a1 - The array to compare
-   * @private
-   */
   function _elementsEqual(a0, a1) {
     var i, ilen, v0, v1;
     if (!a0 || !a1 || a0.length !== a1.length) {
@@ -1122,10 +1071,6 @@
     }
     return true;
   }
-  /**
-   * Returns a deep copy of `source` without keeping references on objects and arrays.
-   * @param source - The value to clone.
-   */
   function clone(source) {
     if (isArray(source)) {
       return source.map(clone);
@@ -1145,11 +1090,6 @@
   function isValidKey(key) {
     return ['__proto__', 'prototype', 'constructor'].indexOf(key) === -1;
   }
-  /**
-   * The default merger when Chart.helpers.merge is called without merger option.
-   * Note(SB): also used by mergeConfig and mergeScaleConfig as fallback.
-   * @private
-   */
   function _merger(key, target, source, options) {
     if (!isValidKey(key)) {
       return;
@@ -1157,7 +1097,6 @@
     var tval = target[key];
     var sval = source[key];
     if (isObject(tval) && isObject(sval)) {
-      // eslint-disable-next-line @typescript-eslint/no-use-before-define
       merge(tval, sval, options);
     } else {
       target[key] = clone(sval);
@@ -1185,15 +1124,10 @@
     return target;
   }
   function mergeIf(target, source) {
-    // eslint-disable-next-line @typescript-eslint/no-use-before-define
     return merge(target, source, {
       merger: _mergerIf
     });
   }
-  /**
-   * Merges source[key] in target[key] only if target[key] is undefined.
-   * @private
-   */
   function _mergerIf(key, target, source) {
     if (!isValidKey(key)) {
       return;
@@ -1206,32 +1140,21 @@
       target[key] = clone(sval);
     }
   }
-  /**
-   * @private
-   */
   function _deprecated(scope, value, previous, current) {
     if (value !== undefined) {
       console.warn(scope + ': "' + previous + '" is deprecated. Please use "' + current + '" instead');
     }
   }
-  // resolveObjectKey resolver cache
-  // Use a null-prototype object so keys colliding with Object.prototype members
-  // (e.g. 'toString', 'hasOwnProperty', '__proto__') don't resolve to inherited values.
   var keyResolvers = Object.create(null);
-  // Chart.helpers.core resolveObjectKey should resolve empty key to root object
   keyResolvers[''] = function (v) {
     return v;
   };
-  // default resolvers
   keyResolvers.x = function (o) {
     return o.x;
   };
   keyResolvers.y = function (o) {
     return o.y;
   };
-  /**
-   * @private
-   */
   function _splitKey(key) {
     var parts = key.split('.');
     var keys = [];
@@ -1281,9 +1204,6 @@
     var resolver = keyResolvers[key] || (keyResolvers[key] = _getKeyResolver(key));
     return resolver(obj);
   }
-  /**
-   * @private
-   */
   function _capitalize(str) {
     return str.charAt(0).toUpperCase() + str.slice(1);
   }
@@ -1293,7 +1213,6 @@
   var isFunction = function isFunction(value) {
     return typeof value === 'function';
   };
-  // Adapted from https://stackoverflow.com/questions/31128855/comparing-ecma6-sets-for-equality#31129384
   var setsEqual = function setsEqual(a, b) {
     if (a.size !== b.size) {
       return false;
@@ -1314,18 +1233,21 @@
     }
     return true;
   };
-  /**
-   * @param e - The event
-   * @private
-   */
-  function _isClickEvent(e) {
-    return e.type === 'mouseup' || e.type === 'click' || e.type === 'contextmenu';
+  function _isClickEvent(e, events) {
+    if (e.type === 'mouseup') {
+      return !events || !events.includes('click');
+    }
+    return e.type === 'click' || e.type === 'contextmenu';
   }
-
-  /**
-   * @alias Chart.helpers.math
-   * @namespace
-   */
+  function _pointerOwnsActive(inChartArea, replay, changed) {
+    return inChartArea && (!replay || changed);
+  }
+  function _hasOwn(object, key) {
+    return Object.prototype.hasOwnProperty.call(object, key);
+  }
+  function _isRadialScale(scale) {
+    return !!scale && isFunction(scale.getPointPositionForValue);
+  }
   var PI = Math.PI;
   var TAU = 2 * PI;
   var PITAU = TAU + PI;
@@ -1339,9 +1261,6 @@
   function almostEquals(x, y, epsilon) {
     return Math.abs(x - y) < epsilon;
   }
-  /**
-   * Implementation of the nice number algorithm used in determining where axis labels will go
-   */
   function niceNum(range) {
     var roundedRange = Math.round(range);
     range = almostEquals(range, roundedRange, range / 1000) ? roundedRange : range;
@@ -1350,10 +1269,6 @@
     var niceFraction = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10;
     return niceFraction * niceRange;
   }
-  /**
-   * Returns an array of factors sorted from 1 to sqrt(value)
-   * @private
-   */
   function _factorize(value) {
     var result = [];
     var sqrt = Math.sqrt(value);
@@ -1372,9 +1287,6 @@
     }).pop();
     return result;
   }
-  /**
-   * Verifies that attempting to coerce n to string or number won't throw a TypeError.
-   */
   function isNonPrimitive(n) {
     return _typeof$1(n) === 'symbol' || _typeof$1(n) === 'object' && n !== null && !(Symbol.toPrimitive in n || 'toString' in n || 'valueOf' in n);
   }
@@ -1385,9 +1297,6 @@
     var rounded = Math.round(x);
     return rounded - epsilon <= x && rounded + epsilon >= x;
   }
-  /**
-   * @private
-   */
   function _setMinAndMaxByKey(array, target, property) {
     var i, ilen, value;
     for (i = 0, ilen = array.length; i < ilen; i++) {
@@ -1404,33 +1313,28 @@
   function toDegrees(radians) {
     return radians * (180 / PI);
   }
-  /**
-   * Returns the number of decimal places
-   * i.e. the number of digits after the decimal point, of the value of this Number.
-   * @param x - A number.
-   * @returns The number of decimal places.
-   * @private
-   */
   function _decimalPlaces(x) {
     if (!isNumberFinite(x)) {
-      return;
+      return undefined;
     }
     var e = 1;
     var p = 0;
     while (Math.round(x * e) / e !== x) {
       e *= 10;
       p++;
+      if (!isFinite(e)) {
+        return undefined;
+      }
     }
     return p;
   }
-  // Gets the angle from vertical upright to the point about a centre.
   function getAngleFromPoint(centrePoint, anglePoint) {
     var distanceFromXCenter = anglePoint.x - centrePoint.x;
     var distanceFromYCenter = anglePoint.y - centrePoint.y;
     var radialDistanceFromCenter = Math.sqrt(distanceFromXCenter * distanceFromXCenter + distanceFromYCenter * distanceFromYCenter);
     var angle = Math.atan2(distanceFromYCenter, distanceFromXCenter);
     if (angle < -0.5 * PI) {
-      angle += TAU; // make sure the returned angle is in the range of (-PI/2, 3PI/2]
+      angle += TAU;
     }
     return {
       angle: angle,
@@ -1440,23 +1344,12 @@
   function distanceBetweenPoints(pt1, pt2) {
     return Math.sqrt(Math.pow(pt2.x - pt1.x, 2) + Math.pow(pt2.y - pt1.y, 2));
   }
-  /**
-   * Shortest distance between angles, in either direction.
-   * @private
-   */
   function _angleDiff(a, b) {
     return (a - b + PITAU) % TAU - PI;
   }
-  /**
-   * Normalize angle to be between 0 and 2*PI
-   * @private
-   */
   function _normalizeAngle(a) {
     return (a % TAU + TAU) % TAU;
   }
-  /**
-   * @private
-   */
   function _angleBetween(angle, start, end, sameAngleIsFullCircle) {
     var a = _normalizeAngle(angle);
     var s = _normalizeAngle(start);
@@ -1467,50 +1360,22 @@
     var endToAngle = _normalizeAngle(a - e);
     return a === s || a === e || sameAngleIsFullCircle && s === e || angleToStart > angleToEnd && startToAngle < endToAngle;
   }
-  /**
-   * Limit `value` between `min` and `max`
-   * @param value
-   * @param min
-   * @param max
-   * @private
-   */
   function _limitValue(value, min, max) {
     return Math.max(min, Math.min(max, value));
   }
-  /**
-   * @param {number} value
-   * @private
-   */
   function _int16Range(value) {
     return _limitValue(value, -32768, 32767);
   }
-  /**
-   * @param value
-   * @param start
-   * @param end
-   * @param [epsilon]
-   * @private
-   */
   function _isBetween(value, start, end) {
     var epsilon = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : 1e-6;
     return value >= Math.min(start, end) - epsilon && value <= Math.max(start, end) + epsilon;
   }
-
-  /**
-   * Converts the given font object into a CSS font string.
-   * @param font - A font object.
-   * @return The CSS font string. See https://developer.mozilla.org/en-US/docs/Web/CSS/font
-   * @private
-   */
   function toFontString(font) {
     if (!font || isNullOrUndef(font.size) || isNullOrUndef(font.family)) {
       return null;
     }
     return (font.style ? font.style + ' ' : '') + (font.weight ? font.weight + ' ' : '') + font.size + 'px ' + font.family;
   }
-  /**
-   * @private
-   */
   function _measureText(ctx, data, gc, longest, string) {
     var textWidth = data[string];
     if (!textWidth) {
@@ -1522,9 +1387,6 @@
     }
     return longest;
   }
-  /**
-   * @private
-   */ // eslint-disable-next-line complexity
   function _longestText(ctx, font, arrayOfThings, cache) {
     cache = cache || {};
     var data = cache.data = cache.data || {};
@@ -1541,15 +1403,11 @@
     var i, j, jlen, thing, nestedThing;
     for (i = 0; i < ilen; i++) {
       thing = arrayOfThings[i];
-      // Undefined strings and arrays should not be measured
       if (thing !== undefined && thing !== null && !isArray(thing)) {
         longest = _measureText(ctx, data, gc, longest, thing);
       } else if (isArray(thing)) {
-        // if it is an array lets measure each element
-        // to do maybe simplify this function a bit so we can do this more recursively?
         for (j = 0, jlen = thing.length; j < jlen; j++) {
           nestedThing = thing[j];
-          // Undefined strings and arrays should not be measured
           if (nestedThing !== undefined && nestedThing !== null && !isArray(nestedThing)) {
             longest = _measureText(ctx, data, gc, longest, nestedThing);
           }
@@ -1566,39 +1424,24 @@
     }
     return longest;
   }
-  /**
-   * Returns the aligned pixel value to avoid anti-aliasing blur
-   * @param chart - The chart instance.
-   * @param pixel - A pixel value.
-   * @param width - The width of the element.
-   * @returns The aligned pixel value.
-   * @private
-   */
   function _alignPixel(chart, pixel, width) {
     var devicePixelRatio = chart.currentDevicePixelRatio;
     var halfWidth = width !== 0 ? Math.max(width / 2, 0.5) : 0;
     return Math.round((pixel - halfWidth) * devicePixelRatio) / devicePixelRatio + halfWidth;
   }
-  /**
-   * Clears the entire canvas.
-   */
   function clearCanvas(canvas, ctx) {
     if (!ctx && !canvas) {
       return;
     }
     ctx = ctx || canvas.getContext('2d');
     ctx.save();
-    // canvas.width and canvas.height do not consider the canvas transform,
-    // while clearRect does
     ctx.resetTransform();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.restore();
   }
   function drawPoint(ctx, options, x, y) {
-    // eslint-disable-next-line @typescript-eslint/no-use-before-define
     drawPointLegend(ctx, options, x, y, null);
   }
-  // eslint-disable-next-line complexity
   function drawPointLegend(ctx, options, x, y, w) {
     var type, xOffset, yOffset, size, cornerRadius, width, xOffsetW, yOffsetW;
     var style = options.pointStyle;
@@ -1621,7 +1464,6 @@
     }
     ctx.beginPath();
     switch (style) {
-      // Default includes circle
       default:
         if (w) {
           ctx.ellipse(x, y, w / 2, radius, 0, 0, TAU);
@@ -1640,13 +1482,6 @@
         ctx.closePath();
         break;
       case 'rectRounded':
-        // NOTE: the rounded rect implementation changed to use `arc` instead of
-        // `quadraticCurveTo` since it generates better results when rect is
-        // almost a circle. 0.516 (instead of 0.5) produces results with visually
-        // closer proportion to the previous impl and it is inscribed in the
-        // circle with `radius`. For more details, see the following PRs:
-        // https://github.com/chartjs/Chart.js/issues/5597
-        // https://github.com/chartjs/Chart.js/issues/5858
         cornerRadius = radius * 0.516;
         size = radius - cornerRadius;
         xOffset = Math.cos(rad + QUARTER_PI) * size;
@@ -1660,15 +1495,16 @@
         ctx.closePath();
         break;
       case 'rect':
-        if (!rotation) {
-          size = Math.SQRT1_2 * radius;
-          width = w ? w / 2 : size;
-          ctx.rect(x - width, y - size, 2 * width, 2 * size);
-          break;
-        }
-        rad += QUARTER_PI;
-      /* falls through */
       case 'rectRot':
+        if (style === 'rect') {
+          if (!rotation) {
+            size = Math.SQRT1_2 * radius;
+            width = w ? w / 2 : size;
+            ctx.rect(x - width, y - size, 2 * width, 2 * size);
+            break;
+          }
+          rad += QUARTER_PI;
+        }
         xOffsetW = Math.cos(rad) * (w ? w / 2 : radius);
         xOffset = Math.cos(rad) * radius;
         yOffset = Math.sin(rad) * radius;
@@ -1680,9 +1516,10 @@
         ctx.closePath();
         break;
       case 'crossRot':
-        rad += QUARTER_PI;
-      /* falls through */
       case 'cross':
+        if (style === 'crossRot') {
+          rad += QUARTER_PI;
+        }
         xOffsetW = Math.cos(rad) * (w ? w / 2 : radius);
         xOffset = Math.cos(rad) * radius;
         yOffset = Math.sin(rad) * radius;
@@ -1730,15 +1567,8 @@
       ctx.stroke();
     }
   }
-  /**
-   * Returns true if the point is inside the rectangle
-   * @param point - The point to test
-   * @param area - The rectangle
-   * @param margin - allowed margin
-   * @private
-   */
   function _isPointInArea(point, area, margin) {
-    margin = margin || 0.5; // margin - default is to match rounded decimals
+    margin = margin || 0.5;
     return !area || point && point.x > area.left - margin && point.x < area.right + margin && point.y > area.top - margin && point.y < area.bottom + margin;
   }
   function clipArea(ctx, area) {
@@ -1750,9 +1580,6 @@
   function unclipArea(ctx) {
     ctx.restore();
   }
-  /**
-   * @private
-   */
   function _steppedLineTo(ctx, previous, target, flip, mode) {
     if (!previous) {
       return ctx.lineTo(target.x, target.y);
@@ -1768,9 +1595,6 @@
     }
     ctx.lineTo(target.x, target.y);
   }
-  /**
-   * @private
-   */
   function _bezierCurveTo(ctx, previous, target, flip) {
     if (!previous) {
       return ctx.lineTo(target.x, target.y);
@@ -1796,13 +1620,6 @@
   }
   function decorateText(ctx, x, y, line, opts) {
     if (opts.strikethrough || opts.underline) {
-      /**
-      * Now that IE11 support has been dropped, we can use more
-      * of the TextMetrics object. The actual bounding boxes
-      * are unflagged in Chrome, Firefox, Edge, and Safari so they
-      * can be safely used.
-      * See https://developer.mozilla.org/en-US/docs/Web/API/TextMetrics#Browser_compatibility
-      */
       var metrics = ctx.measureText(line);
       var left = x - metrics.actualBoundingBoxLeft;
       var right = x + metrics.actualBoundingBoxRight;
@@ -1823,9 +1640,6 @@
     ctx.fillRect(opts.left, opts.top, opts.width, opts.height);
     ctx.fillStyle = oldColor;
   }
-  /**
-   * Render text onto the canvas
-   */
   function renderText(ctx, text, x, y, font) {
     var opts = arguments.length > 5 && arguments[5] !== undefined ? arguments[5] : {};
     var lines = isArray(text) ? text : [text];
@@ -1854,44 +1668,28 @@
     }
     ctx.restore();
   }
-  /**
-   * Add a path of a rectangle with rounded corners to the current sub-path
-   * @param ctx - Context
-   * @param rect - Bounding rect
-   */
   function addRoundedRectPath(ctx, rect) {
     var x = rect.x,
       y = rect.y,
       w = rect.w,
       h = rect.h,
       radius = rect.radius;
-    // top left arc
     ctx.arc(x + radius.topLeft, y + radius.topLeft, radius.topLeft, 1.5 * PI, PI, true);
-    // line from top left to bottom left
     ctx.lineTo(x, y + h - radius.bottomLeft);
-    // bottom left arc
     ctx.arc(x + radius.bottomLeft, y + h - radius.bottomLeft, radius.bottomLeft, PI, HALF_PI, true);
-    // line from bottom left to bottom right
     ctx.lineTo(x + w - radius.bottomRight, y + h);
-    // bottom right arc
     ctx.arc(x + w - radius.bottomRight, y + h - radius.bottomRight, radius.bottomRight, HALF_PI, 0, true);
-    // line from bottom right to top right
     ctx.lineTo(x + w, y + radius.topRight);
-    // top right arc
     ctx.arc(x + w - radius.topRight, y + radius.topRight, radius.topRight, 0, -HALF_PI, true);
-    // line from top right to top left
     ctx.lineTo(x + radius.topLeft, y);
   }
   function _lookup(table, value, cmp) {
-    cmp = cmp || function (index) {
-      return table[index] < value;
-    };
     var hi = table.length - 1;
     var lo = 0;
-    var mid;
     while (hi - lo > 1) {
-      mid = lo + hi >> 1;
-      if (cmp(mid)) {
+      var mid = lo + hi >> 1;
+      var below = cmp ? cmp(mid) : table[mid] < value;
+      if (below) {
         lo = mid;
       } else {
         hi = mid;
@@ -1902,41 +1700,39 @@
       hi: hi
     };
   }
-  /**
-   * Binary search
-   * @param table - the table search. must be sorted!
-   * @param key - property name for the value in each entry
-   * @param value - value to find
-   * @param last - lookup last index
-   * @private
-   */
-  var _lookupByKey = function _lookupByKey(table, key, value, last) {
-    return _lookup(table, value, last ? function (index) {
-      var ti = table[index][key];
-      return ti < value || ti === value && table[index + 1][key] === value;
-    } : function (index) {
-      return table[index][key] < value;
-    });
-  };
-  /**
-   * Reverse binary search
-   * @param table - the table search. must be sorted!
-   * @param key - property name for the value in each entry
-   * @param value - value to find
-   * @private
-   */
-  var _rlookupByKey = function _rlookupByKey(table, key, value) {
-    return _lookup(table, value, function (index) {
-      return table[index][key] >= value;
-    });
-  };
-  /**
-   * Return subset of `values` between `min` and `max` inclusive.
-   * Values are assumed to be in sorted order.
-   * @param values - sorted array of values
-   * @param min - min value
-   * @param max - max value
-   */
+  function _lookupByKey(table, key, value, last) {
+    var hi = table.length - 1;
+    var lo = 0;
+    while (hi - lo > 1) {
+      var mid = lo + hi >> 1;
+      var v = table[mid][key];
+      if (v < value || last && v === value && table[mid + 1][key] === value) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    return {
+      lo: lo,
+      hi: hi
+    };
+  }
+  function _rlookupByKey(table, key, value) {
+    var hi = table.length - 1;
+    var lo = 0;
+    while (hi - lo > 1) {
+      var mid = lo + hi >> 1;
+      if (table[mid][key] >= value) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    return {
+      lo: lo,
+      hi: hi
+    };
+  }
   function _filterBetween(values, min, max) {
     var start = 0;
     var end = values.length;
@@ -1949,6 +1745,32 @@
     return start > 0 || end < values.length ? values.slice(start, end) : values;
   }
   var arrayEvents = ['push', 'pop', 'shift', 'splice', 'unshift'];
+  function applySplice(array, base, args) {
+    var length = array.length;
+    var start = args[0];
+    var normalizeStart = function normalizeStart() {
+      var relative = Math.trunc(+start) || 0;
+      args[0] = relative < 0 ? Math.max(length + relative, 0) : Math.min(relative, length);
+      return args[0];
+    };
+    var _native = base === Array.prototype.splice;
+    if (_native && start !== null && (_typeof$1(start) === 'object' || typeof start === 'function')) {
+      args[0] = {
+        valueOf: normalizeStart
+      };
+    } else {
+      normalizeStart();
+    }
+    if (!_native) {
+      var remaining = length - args[0];
+      args[1] = args.length === 1 ? remaining : Math.min(Math.max(Math.trunc(+args[1]) || 0, 0), remaining);
+    }
+    var removed = base.apply(array, args);
+    if (_native) {
+      args[1] = removed.length;
+    }
+    return removed;
+  }
   function listenArrayEvents(array, listener) {
     if (array._chartjs) {
       array._chartjs.listeners.push(listener);
@@ -1968,10 +1790,10 @@
         configurable: true,
         enumerable: false,
         value: function value() {
-          for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) {
-            args[_key] = arguments[_key];
+          for (var _len = arguments.length, args = new Array(_len), _key2 = 0; _key2 < _len; _key2++) {
+            args[_key2] = arguments[_key2];
           }
-          var res = base.apply(this, args);
+          var res = key === 'splice' && args.length ? applySplice(this, base, args) : base.apply(this, args);
           array._chartjs.listeners.forEach(function (object) {
             if (typeof object[method] === 'function') {
               object[method].apply(object, args);
@@ -2000,9 +1822,6 @@
     });
     delete array._chartjs;
   }
-  /**
-   * @param items
-   */
   function _arrayUnique(items) {
     var set = new Set(items);
     if (set.size === items.length) {
@@ -2010,17 +1829,6 @@
     }
     return Array.from(set);
   }
-
-  /**
-   * Creates a Proxy for resolving raw values for options.
-   * @param scopes - The option scopes to look for values, in resolution order
-   * @param prefixes - The prefixes for values, in resolution order.
-   * @param rootScopes - The root option scopes
-   * @param fallback - Parent scopes fallback
-   * @param getTarget - callback for getting the target for changed values
-   * @returns Proxy
-   * @private
-   */
   function _createResolver(scopes) {
     var prefixes = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : [''];
     var rootScopes = arguments.length > 2 ? arguments[2] : undefined;
@@ -2036,67 +1844,38 @@
       return _createResolver([scope].concat(_toConsumableArray(scopes)), prefixes, finalRootScopes, fallback);
     });
     return new Proxy(cache, {
-      /**
-      * A trap for the delete operator.
-      */
       deleteProperty: function deleteProperty(target, prop) {
-        delete target[prop]; // remove from cache
-        delete target._keys; // remove cached keys
-        delete scopes[0][prop]; // remove from top level scope
+        delete target[prop];
+        delete target._keys;
+        delete scopes[0][prop];
         return true;
       },
-      /**
-      * A trap for getting property values.
-      */
       get: function get(target, prop) {
-        return _cached(target, prop, function () {
-          return _resolveWithPrefixes(prop, prefixes, scopes, target);
-        });
+        if (_isCached(target, prop)) {
+          return target[prop];
+        }
+        return _cache(target, prop, _resolveWithPrefixes(prop, prefixes, scopes, target));
       },
-      /**
-      * A trap for Object.getOwnPropertyDescriptor.
-      * Also used by Object.hasOwnProperty.
-      */
       getOwnPropertyDescriptor: function getOwnPropertyDescriptor(target, prop) {
         return Reflect.getOwnPropertyDescriptor(target._scopes[0], prop);
       },
-      /**
-      * A trap for Object.getPrototypeOf.
-      */
       getPrototypeOf: function getPrototypeOf() {
         return Reflect.getPrototypeOf(scopes[0]);
       },
-      /**
-      * A trap for the in operator.
-      */
       has: function has(target, prop) {
         return getKeysFromAllScopes(target).includes(prop);
       },
-      /**
-      * A trap for Object.getOwnPropertyNames and Object.getOwnPropertySymbols.
-      */
       ownKeys: function ownKeys(target) {
         return getKeysFromAllScopes(target);
       },
-      /**
-      * A trap for setting property values.
-      */
       set: function set(target, prop, value) {
         var storage = target._storage || (target._storage = getTarget());
-        target[prop] = storage[prop] = value; // set to top level scope + cache
-        delete target._keys; // remove cached keys
+        target[prop] = storage[prop] = value;
+        delete target._keys;
         return true;
       }
     });
   }
-  /**
-   * Returns an Proxy for resolving option values with context.
-   * @param proxy - The Proxy returned by `_createResolver`
-   * @param context - Context object for scriptable/indexable options
-   * @param subProxy - The proxy provided for scriptable options
-   * @param descriptorDefaults - Defaults for descriptors
-   * @private
-   */
   function _attachContext(proxy, context, subProxy, descriptorDefaults) {
     var cache = {
       _cacheable: false,
@@ -2106,70 +1885,46 @@
       _stack: new Set(),
       _descriptors: _descriptors(proxy, descriptorDefaults),
       setContext: function setContext(ctx) {
-        return _attachContext(proxy, ctx, subProxy, descriptorDefaults);
+        return _attachContext(proxy, ctx, subProxy && subProxy.setContext(ctx), descriptorDefaults);
       },
       override: function override(scope) {
-        return _attachContext(proxy.override(scope), context, subProxy, descriptorDefaults);
+        return _attachContext(proxy.override(scope), context, subProxy && subProxy.override(scope), descriptorDefaults);
       }
     };
     return new Proxy(cache, {
-      /**
-      * A trap for the delete operator.
-      */
       deleteProperty: function deleteProperty(target, prop) {
-        delete target[prop]; // remove from cache
-        delete proxy[prop]; // remove from proxy
+        delete target[prop];
+        delete proxy[prop];
         return true;
       },
-      /**
-      * A trap for getting property values.
-      */
       get: function get(target, prop, receiver) {
-        return _cached(target, prop, function () {
-          return _resolveWithContext(target, prop, receiver);
-        });
+        if (_isCached(target, prop)) {
+          return target[prop];
+        }
+        return _cache(target, prop, _resolveWithContext(target, prop, receiver));
       },
-      /**
-      * A trap for Object.getOwnPropertyDescriptor.
-      * Also used by Object.hasOwnProperty.
-      */
       getOwnPropertyDescriptor: function getOwnPropertyDescriptor(target, prop) {
         return target._descriptors.allKeys ? Reflect.has(proxy, prop) ? {
           enumerable: true,
           configurable: true
         } : undefined : Reflect.getOwnPropertyDescriptor(proxy, prop);
       },
-      /**
-      * A trap for Object.getPrototypeOf.
-      */
       getPrototypeOf: function getPrototypeOf() {
         return Reflect.getPrototypeOf(proxy);
       },
-      /**
-      * A trap for the in operator.
-      */
-      has: function has(target, prop) {
+      has: function has(_target, prop) {
         return Reflect.has(proxy, prop);
       },
-      /**
-      * A trap for Object.getOwnPropertyNames and Object.getOwnPropertySymbols.
-      */
       ownKeys: function ownKeys() {
         return Reflect.ownKeys(proxy);
       },
-      /**
-      * A trap for setting property values.
-      */
       set: function set(target, prop, value) {
-        proxy[prop] = value; // set to proxy
-        delete target[prop]; // remove from cache
+        proxy[prop] = value;
+        delete target[prop];
         return true;
       }
     });
   }
-  /**
-   * @private
-   */
   function _descriptors(proxy) {
     var defaults = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {
       scriptable: true,
@@ -2199,12 +1954,10 @@
   var needsSubResolver = function needsSubResolver(prop, value) {
     return isObject(value) && prop !== 'adapters' && (Object.getPrototypeOf(value) === null || value.constructor === Object);
   };
-  function _cached(target, prop, resolve) {
-    if (Object.prototype.hasOwnProperty.call(target, prop) || prop === 'constructor') {
-      return target[prop];
-    }
-    var value = resolve();
-    // cache the resolved value
+  function _isCached(target, prop) {
+    return Object.prototype.hasOwnProperty.call(target, prop) || prop === 'constructor';
+  }
+  function _cache(target, prop, value) {
     target[prop] = value;
     return value;
   }
@@ -2213,8 +1966,7 @@
       _context = target._context,
       _subProxy = target._subProxy,
       descriptors = target._descriptors;
-    var value = _proxy[prop]; // resolve from proxy
-    // resolve with context
+    var value = _proxy[prop];
     if (isFunction(value) && descriptors.isScriptable(prop)) {
       value = _resolveScriptable(prop, value, target, receiver);
     }
@@ -2222,7 +1974,6 @@
       value = _resolveArray(prop, value, target, descriptors.isIndexable);
     }
     if (needsSubResolver(prop, value)) {
-      // if the resolved value is an object, create a sub resolver for it
       value = _attachContext(value, _context, _subProxy && _subProxy[prop], descriptors);
     }
     return value;
@@ -2239,7 +1990,6 @@
     var value = getValue(_context, _subProxy || receiver);
     _stack["delete"](prop);
     if (needsSubResolver(prop, value)) {
-      // When scriptable option returns an object, create a resolver on that.
       value = createSubResolver(_proxy._scopes, _proxy, prop, value);
     }
     return value;
@@ -2247,12 +1997,10 @@
   function _resolveArray(prop, value, target, isIndexable) {
     var _proxy = target._proxy,
       _context = target._context,
-      _subProxy = target._subProxy,
       descriptors = target._descriptors;
     if (typeof _context.index !== 'undefined' && isIndexable(prop)) {
       return value[_context.index % value.length];
     } else if (isObject(value[0])) {
-      // Array of objects, return array or resolvers
       var arr = value;
       var scopes = _proxy._scopes.filter(function (s) {
         return s !== arr;
@@ -2264,7 +2012,7 @@
         for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
           var item = _step4.value;
           var resolver = createSubResolver(scopes, _proxy, prop, item);
-          value.push(_attachContext(resolver, _context, _subProxy && _subProxy[prop], descriptors));
+          value.push(_attachContext(resolver, _context, undefined, descriptors));
         }
       } catch (err) {
         _iterator4.e(err);
@@ -2287,17 +2035,16 @@
       for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
         var parent = _step5.value;
         var scope = getScope$1(key, parent);
+        if (isArray(scope)) {
+          continue;
+        }
         if (scope) {
           set.add(scope);
           var fallback = resolveFallback(scope._fallback, key, value);
           if (typeof fallback !== 'undefined' && fallback !== key && fallback !== parentFallback) {
-            // When we reach the descriptor that defines a new _fallback, return that.
-            // The fallback will resume to that new scope.
             return fallback;
           }
         } else if (scope === false && typeof parentFallback !== 'undefined' && key !== parentFallback) {
-          // Fallback to `false` results to `false`, when falling back to different key.
-          // For example `interaction` from `hover` or `plugins.tooltip` and `animation` from `animations`
           return null;
         }
       }
@@ -2341,7 +2088,6 @@
     }
     var target = parent[prop];
     if (isArray(target) && isObject(value)) {
-      // For array of objects, the object is used to store updated values
       return value;
     }
     return target || {};
@@ -2443,9 +2189,6 @@
     return indexAxis === 'x' ? 'y' : 'x';
   };
   function splineCurve(firstPoint, middlePoint, afterPoint, t) {
-    // Props to Rob Spencer at scaled innovation for his post on splining between points
-    // http://scaledinnovation.com/analytics/splines/aboutSplines.html
-    // This function must also respect "skipped" points
     var previous = firstPoint.skip ? middlePoint : firstPoint;
     var current = middlePoint;
     var next = afterPoint.skip ? middlePoint : afterPoint;
@@ -2453,10 +2196,9 @@
     var d12 = distanceBetweenPoints(next, current);
     var s01 = d01 / (d01 + d12);
     var s12 = d12 / (d01 + d12);
-    // If all points are the same, s01 & s02 will be inf
     s01 = isNaN(s01) ? 0 : s01;
     s12 = isNaN(s12) ? 0 : s12;
-    var fa = t * s01; // scaling factor for triangle Ta
+    var fa = t * s01;
     var fb = t * s12;
     return {
       previous: {
@@ -2469,9 +2211,6 @@
       }
     };
   }
-  /**
-   * Adjust tangents to ensure monotonic properties
-   */
   function monotoneAdjust(points, deltaK, mK) {
     var pointsLen = points.length;
     var alphaK, betaK, tauK, squaredMagnitude, pointCurrent;
@@ -2524,19 +2263,12 @@
       }
     }
   }
-  /**
-   * This function calculates Bézier control points in a similar way than |splineCurve|,
-   * but preserves monotonicity of the provided data and ensures no local extremums are added
-   * between the dataset discrete points due to the interpolation.
-   * See : https://en.wikipedia.org/wiki/Monotone_cubic_interpolation
-   */
   function splineCurveMonotone(points) {
     var indexAxis = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 'x';
     var valueAxis = getValueAxis(indexAxis);
     var pointsLen = points.length;
     var deltaK = Array(pointsLen).fill(0);
     var mK = Array(pointsLen);
-    // Calculate slopes (deltaK) and initialize tangents (mK)
     var i, pointBefore, pointCurrent;
     var pointAfter = getPoint(points, 0);
     for (i = 0; i < pointsLen; ++i) {
@@ -2548,7 +2280,6 @@
       }
       if (pointAfter) {
         var slopeDelta = pointAfter[indexAxis] - pointCurrent[indexAxis];
-        // In the case of two points that appear at the same x pixel, slopeDeltaX is 0
         deltaK[i] = slopeDelta !== 0 ? (pointAfter[valueAxis] - pointCurrent[valueAxis]) / slopeDelta : 0;
       }
       mK[i] = !pointBefore ? deltaK[i] : !pointAfter ? deltaK[i - 1] : sign(deltaK[i - 1]) !== sign(deltaK[i]) ? 0 : (deltaK[i - 1] + deltaK[i]) / 2;
@@ -2580,12 +2311,8 @@
       }
     }
   }
-  /**
-   * @private
-   */
   function _updateBezierControlPoints(points, options, area, loop, indexAxis) {
     var i, ilen, point, controlPoints;
-    // Only consider points that are drawn in case the spanGaps option is used
     if (options.spanGaps) {
       points = points.filter(function (pt) {
         return !pt.skip;
@@ -2609,16 +2336,9 @@
       capBezierPoints(points, area);
     }
   }
-
-  /**
-   * @private
-   */
   function _isDomSupported() {
     return typeof window !== 'undefined' && typeof document !== 'undefined';
   }
-  /**
-   * @private
-   */
   function _getParentNode(domNode) {
     var parent = domNode.parentNode;
     if (parent && parent.toString() === '[object ShadowRoot]') {
@@ -2626,16 +2346,11 @@
     }
     return parent;
   }
-  /**
-   * convert max-width/max-height values that may be percentages into a number
-   * @private
-   */
   function parseMaxStyle(styleValue, node, parentProperty) {
     var valueInPixels;
     if (typeof styleValue === 'string') {
       valueInPixels = parseInt(styleValue, 10);
       if (styleValue.indexOf('%') !== -1) {
-        // percentage * size in dimension
         valueInPixels = valueInPixels / 100 * node.parentNode[parentProperty];
       }
     } else {
@@ -2643,11 +2358,14 @@
     }
     return valueInPixels;
   }
+  var noStyle = {};
   var getComputedStyle = function getComputedStyle(element) {
-    return element.ownerDocument.defaultView.getComputedStyle(element, null);
+    var view = element.ownerDocument.defaultView;
+    return view ? view.getComputedStyle(element, null) : noStyle;
   };
   function getStyle(el, property) {
-    return getComputedStyle(el).getPropertyValue(property);
+    var style = getComputedStyle(el);
+    return style === noStyle ? '' : style.getPropertyValue(property);
   }
   var positions = ['top', 'right', 'bottom', 'left'];
   function getPositionedStyle(styles, style, suffix) {
@@ -2664,11 +2382,6 @@
   var useOffsetPos = function useOffsetPos(x, y, target) {
     return (x > 0 || y > 0) && (!target || !target.shadowRoot);
   };
-  /**
-   * @param e
-   * @param canvas
-   * @returns Canvas position
-   */
   function getCanvasPosition(e, canvas) {
     var touches = e.touches;
     var source = touches && touches.length ? touches[0] : e;
@@ -2691,12 +2404,6 @@
       box: box
     };
   }
-  /**
-   * Gets an event's x, y coordinates, relative to the chart area
-   * @param event
-   * @param chart
-   * @returns x and y coordinates of the event
-   */
   function getRelativePosition(event, chart) {
     if ('native' in event) {
       return event;
@@ -2732,7 +2439,7 @@
         width = canvas.clientWidth;
         height = canvas.clientHeight;
       } else {
-        var rect = container.getBoundingClientRect(); // this is the border box of the container
+        var rect = container.getBoundingClientRect();
         var containerStyle = getComputedStyle(container);
         var containerBorder = getPositionedStyle(containerStyle, 'border', 'width');
         var containerPadding = getPositionedStyle(containerStyle, 'padding');
@@ -2752,12 +2459,6 @@
   var round1 = function round1(v) {
     return Math.round(v * 10) / 10;
   };
-  /**
-   * Measures the content height the container has when the canvas is `height` pixels high.
-   * A container that takes its height from its content grows with the canvas, one with a
-   * height of its own does not. The canvas is restored before returning, and because it is
-   * only made higher, the document never gets shorter while measuring.
-   */
   function getContainerHeightFor(canvas, height) {
     var container = _getParentNode(canvas);
     var canvasStyle = canvas.style;
@@ -2774,7 +2475,6 @@
     canvasStyle.height = previousHeight;
     return isNaN(containerHeight) ? undefined : containerHeight;
   }
-  // eslint-disable-next-line complexity
   function getMaximumSize(canvas, bbWidth, bbHeight, aspectRatio) {
     var style = getComputedStyle(canvas);
     var margins = getPositionedStyle(style, 'margin');
@@ -2794,16 +2494,10 @@
     width = round1(Math.min(width, maxWidth, containerSize.maxWidth));
     height = round1(Math.min(height, maxHeight, containerSize.maxHeight));
     if (width && !height) {
-      // https://github.com/chartjs/Chart.js/issues/4659
-      // If the canvas has width, but no height, default to aspectRatio of 2 (canvas default)
       height = round1(width / 2);
     }
     var maintainHeight = bbWidth !== undefined || bbHeight !== undefined;
     if (maintainHeight && aspectRatio && containerSize.height && height > containerSize.height) {
-      // The container is lower than the chart would be. That only limits the chart when the
-      // container does not grow with the canvas: the height of a container sized by its
-      // content is the previous height of the canvas, which would keep the chart from ever
-      // growing back (https://github.com/chartjs/Chart.js/issues/11005).
       var available = getContainerHeightFor(canvas, height);
       if (available === undefined) {
         height = containerSize.height;
@@ -2818,12 +2512,6 @@
       height: height
     };
   }
-  /**
-   * @param chart
-   * @param forceRatio
-   * @param forceStyle
-   * @returns True if the canvas context size or transformation has changed.
-   */
   function retinaScale(chart, forceRatio, forceStyle) {
     var pixelRatio = forceRatio || 1;
     var deviceHeight = round1(chart.height * pixelRatio);
@@ -2831,9 +2519,6 @@
     chart.height = round1(chart.height);
     chart.width = round1(chart.width);
     var canvas = chart.canvas;
-    // If no style has been set on the canvas, the render size is used as display size,
-    // making the chart visually bigger, so let's enforce it to the "correct" values.
-    // See https://github.com/chartjs/Chart.js/issues/3575
     if (canvas.style && (forceStyle || !canvas.style.height && !canvas.style.width)) {
       canvas.style.height = "".concat(chart.height, "px");
       canvas.style.width = "".concat(chart.width, "px");
@@ -2849,11 +2534,6 @@
     }
     return false;
   }
-  /**
-   * Detects support for options object argument in addEventListener.
-   * https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#Safely_detecting_option_support
-   * @private
-   */
   var supportsEventListenerOptions = function () {
     var passiveSupported = false;
     try {
@@ -2867,20 +2547,9 @@
         window.addEventListener('test', null, options);
         window.removeEventListener('test', null, options);
       }
-    } catch (e) {
-      // continue regardless of error
-    }
+    } catch (e) {}
     return passiveSupported;
   }();
-  /**
-   * The "used" size is the final value of a dimension property after all calculations have
-   * been performed. This method uses the computed style of `element` but returns undefined
-   * if the computed style is not expressed in pixels. That can happen in some cases where
-   * `element` has a size relative to its parent and this last one is not yet displayed,
-   * for example because of `display: none` on a parent node.
-   * @see https://developer.mozilla.org/en-US/docs/Web/CSS/used_value
-   * @returns Size in pixels or undefined if unknown.
-   */
   function readUsedSize(element, property) {
     var value = getStyle(element, property);
     var matches = value && value.match(/^(\d+)(\.\d+)?px$/);
@@ -2895,11 +2564,6 @@
   var elasticOut = function elasticOut(t, s, p) {
     return Math.pow(2, -10 * t) * Math.sin((t - s) * TAU / p) + 1;
   };
-  /**
-   * Easing functions adapted from Robert Penner's easing equations.
-   * @namespace Chart.helpers.easing.effects
-   * @see http://www.robertpenner.com/easing/
-   */
   var effects = {
     linear: function linear(t) {
       return t;
@@ -3017,9 +2681,6 @@
   function fontString(pixelSize, fontStyle, fontFamily) {
     return fontStyle + ' ' + pixelSize + 'px ' + fontFamily;
   }
-  /**
-  * Request animation polyfill
-  */
   var requestAnimFrame = function () {
     if (typeof window === 'undefined') {
       return function (callback) {
@@ -3028,18 +2689,13 @@
     }
     return window.requestAnimationFrame;
   }();
-  /**
-   * Throttles calling `fn` once per animation frame
-   * Latest arguments are used on the actual call
-   */
   function throttled(fn, thisArg) {
     var argsToUse = [];
     var ticking = false;
     return function () {
-      for (var _len2 = arguments.length, args = new Array(_len2), _key2 = 0; _key2 < _len2; _key2++) {
-        args[_key2] = arguments[_key2];
+      for (var _len2 = arguments.length, args = new Array(_len2), _key3 = 0; _key3 < _len2; _key3++) {
+        args[_key3] = arguments[_key3];
       }
-      // Save the args for use later
       argsToUse = args;
       if (!ticking) {
         ticking = true;
@@ -3050,14 +2706,11 @@
       }
     };
   }
-  /**
-   * Debounces calling `fn` for `delay` ms
-   */
   function debounce(fn, delay) {
     var timeout;
-    return function () {
-      for (var _len3 = arguments.length, args = new Array(_len3), _key3 = 0; _key3 < _len3; _key3++) {
-        args[_key3] = arguments[_key3];
+    var debounced = function debounced() {
+      for (var _len3 = arguments.length, args = new Array(_len3), _key4 = 0; _key4 < _len3; _key4++) {
+        args[_key4] = arguments[_key4];
       }
       if (delay) {
         clearTimeout(timeout);
@@ -3067,33 +2720,21 @@
       }
       return delay;
     };
+    debounced.cancel = function () {
+      return clearTimeout(timeout);
+    };
+    return debounced;
   }
-  /**
-   * Converts 'start' to 'left', 'end' to 'right' and others to 'center'
-   * @private
-   */
   var _toLeftRightCenter = function _toLeftRightCenter(align) {
     return align === 'start' ? 'left' : align === 'end' ? 'right' : 'center';
   };
-  /**
-   * Returns `start`, `end` or `(start + end) / 2` depending on `align`. Defaults to `center`
-   * @private
-   */
   var _alignStartEnd = function _alignStartEnd(align, start, end) {
     return align === 'start' ? start : align === 'end' ? end : (start + end) / 2;
   };
-  /**
-   * Returns `left`, `right` or `(left + right) / 2` depending on `align`. Defaults to `left`
-   * @private
-   */
   var _textX = function _textX(align, left, right, rtl) {
     var check = rtl ? 'left' : 'right';
     return align === check ? right : align === 'center' ? (left + right) / 2 : left;
   };
-  /**
-   * Return start and count of visible points.
-   * @private
-   */
   function _getStartAndCountOfVisiblePoints(meta, points, animationsDisabled) {
     var pointCount = points.length;
     var start = 0;
@@ -3110,11 +2751,7 @@
         minDefined = _iScale$getUserBounds.minDefined,
         maxDefined = _iScale$getUserBounds.maxDefined;
       if (minDefined) {
-        start = Math.min(
-        // @ts-expect-error Need to type _parsed
-        _lookupByKey(_parsed, axis, min).lo,
-        // @ts-expect-error Need to fix types on _lookupByKey
-        animationsDisabled ? pointCount : _lookupByKey(points, axis, iScale.getPixelForValue(min)).lo);
+        start = Math.min(_lookupByKey(_parsed, axis, min).lo, animationsDisabled ? pointCount : _lookupByKey(points, axis, iScale.getPixelForValue(min)).lo);
         if (spanGaps) {
           var distanceToDefinedLo = _parsed.slice(0, start + 1).reverse().findIndex(function (point) {
             return !isNullOrUndef(point[vScale.axis]);
@@ -3124,11 +2761,7 @@
         start = _limitValue(start, 0, pointCount - 1);
       }
       if (maxDefined) {
-        var end = Math.max(
-        // @ts-expect-error Need to type _parsed
-        _lookupByKey(_parsed, iScale.axis, max, true).hi + 1,
-        // @ts-expect-error Need to fix types on _lookupByKey
-        animationsDisabled ? 0 : _lookupByKey(points, axis, iScale.getPixelForValue(max), true).hi + 1);
+        var end = Math.max(_lookupByKey(_parsed, iScale.axis, max, true).hi + 1, animationsDisabled ? 0 : _lookupByKey(points, axis, iScale.getPixelForValue(max), true).hi + 1);
         if (spanGaps) {
           var distanceToDefinedHi = _parsed.slice(end - 1).findIndex(function (point) {
             return !isNullOrUndef(point[vScale.axis]);
@@ -3145,12 +2778,6 @@
       count: count
     };
   }
-  /**
-   * Checks if the scale ranges have changed.
-   * @param {object} meta - dataset meta.
-   * @returns {boolean}
-   * @private
-   */
   function _scaleRangesChanged(meta) {
     var xScale = meta.xScale,
       yScale = meta.yScale,
@@ -3169,29 +2796,19 @@
     Object.assign(_scaleRanges, newRanges);
     return changed;
   }
-
-  /**
-   * @private
-   */
-  function _pointInLine(p1, p2, t, mode) {
+  function _pointInLine(p1, p2, t, _mode) {
     return {
       x: p1.x + t * (p2.x - p1.x),
       y: p1.y + t * (p2.y - p1.y)
     };
   }
-  /**
-   * @private
-   */
   function _steppedInterpolation(p1, p2, t, mode) {
     return {
       x: p1.x + t * (p2.x - p1.x),
       y: mode === 'middle' ? t < 0.5 ? p1.y : p2.y : mode === 'after' ? t < 1 ? p1.y : p2.y : t > 0 ? p2.y : p1.y
     };
   }
-  /**
-   * @private
-   */
-  function _bezierInterpolation(p1, p2, t, mode) {
+  function _bezierInterpolation(p1, p2, t, _mode) {
     var cp1 = {
       x: p1.cp2x,
       y: p1.cp2y
@@ -3450,22 +3067,61 @@
   }
   var overrides = Object.create(null);
   var descriptors = Object.create(null);
-  function getScope(node, key) {
-    if (!key) {
-      return node;
+  var UNSAFE_KEYS = ['__proto__', 'prototype', 'constructor'];
+  function assertOwnOrNew(node, key, path) {
+    if (UNSAFE_KEYS.includes(key) || node && !_hasOwn(node, key) && key in Object(node)) {
+      throw new Error("Invalid defaults scope: ".concat(path));
     }
-    var keys = key.split('.');
-    for (var i = 0, n = keys.length; i < n; ++i) {
-      var k = keys[i];
-      node = node[k] || (node[k] = Object.create(null));
+  }
+  function assertPath(node, keys, path) {
+    var _iterator0 = _createForOfIteratorHelper$1(keys),
+      _step0;
+    try {
+      for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
+        var key = _step0.value;
+        assertOwnOrNew(node, key, path);
+        node = node && node[key];
+      }
+    } catch (err) {
+      _iterator0.e(err);
+    } finally {
+      _iterator0.f();
+    }
+  }
+  var splitScope = function splitScope(scope) {
+    return scope ? scope.split('.') : [];
+  };
+  function getScope(node, key) {
+    var keys = splitScope(key);
+    assertPath(node, keys, key);
+    var _iterator1 = _createForOfIteratorHelper$1(keys),
+      _step1;
+    try {
+      for (_iterator1.s(); !(_step1 = _iterator1.n()).done;) {
+        var k = _step1.value;
+        node = node[k] || (node[k] = Object.create(null));
+      }
+    } catch (err) {
+      _iterator1.e(err);
+    } finally {
+      _iterator1.f();
     }
     return node;
   }
+  function skipInherited(key, target, source, options) {
+    if (_hasOwn(target, key) || !(key in target)) {
+      _merger(key, target, source, options);
+    }
+  }
   function _set(root, scope, values) {
     if (typeof scope === 'string') {
-      return merge(getScope(root, scope), values);
+      return merge(getScope(root, scope), values, {
+        merger: skipInherited
+      });
     }
-    return merge(getScope(root, ''), scope);
+    return merge(getScope(root, ''), scope, {
+      merger: skipInherited
+    });
   }
   var Defaults = /*#__PURE__*/function () {
     function Defaults(_descriptors, _appliers) {
@@ -3488,13 +3144,13 @@
         weight: null
       };
       this.hover = {};
-      this.hoverBackgroundColor = function (ctx, options) {
+      this.hoverBackgroundColor = function (_ctx, options) {
         return getHoverColor(options.backgroundColor);
       };
-      this.hoverBorderColor = function (ctx, options) {
+      this.hoverBorderColor = function (_ctx, options) {
         return getHoverColor(options.borderColor);
       };
-      this.hoverColor = function (ctx, options) {
+      this.hoverColor = function (_ctx, options) {
         return getHoverColor(options.color);
       };
       this.indexAxis = 'x';
@@ -3539,22 +3195,34 @@
     }, {
       key: "route",
       value: function route(scope, name, targetScope, targetName) {
+        var _this = this;
+        var privateName = '_' + name;
+        var paths = [splitScope(scope).concat(name), splitScope(scope).concat(privateName), splitScope(targetScope).concat(targetName)];
+        paths.forEach(function (keys) {
+          return assertPath(_this, keys, keys.join('.'));
+        });
         var scopeObject = getScope(this, scope);
         var targetScopeObject = getScope(this, targetScope);
-        var privateName = '_' + name;
+        var get = function get() {
+          var local = this[privateName];
+          var target = targetScopeObject[targetName];
+          if (isObject(local)) {
+            return Object.assign({}, target, local);
+          }
+          return valueOrDefault(local, target);
+        };
+        get.route = Object.freeze({
+          scope: scope,
+          name: name,
+          targetScope: targetScope,
+          targetName: targetName
+        });
         Object.defineProperties(scopeObject, _defineProperty$1(_defineProperty$1({}, privateName, {
           value: scopeObject[name],
           writable: true
         }), name, {
           enumerable: true,
-          get: function get() {
-            var local = this[privateName];
-            var target = targetScopeObject[targetName];
-            if (isObject(local)) {
-              return Object.assign({}, target, local);
-            }
-            return valueOrDefault(local, target);
-          },
+          get: get,
           set: function set(value) {
             this[privateName] = value;
           }
@@ -3563,9 +3231,9 @@
     }, {
       key: "apply",
       value: function apply(appliers) {
-        var _this = this;
+        var _this2 = this;
         appliers.forEach(function (apply) {
-          return apply(_this);
+          return apply(_this2);
         });
       }
     }]);
@@ -3587,17 +3255,6 @@
   }, [applyAnimationsDefaults, applyLayoutsDefaults, applyScaleDefaults]);
   var LINE_HEIGHT = /^(normal|(\d+(?:\.\d+)?)(px|em|%)?)$/;
   var FONT_STYLE = /^(normal|italic|initial|inherit|unset|(oblique( -?[0-9]?[0-9]deg)?))$/;
-  /**
-   * @alias Chart.helpers.options
-   * @namespace
-   */ /**
-      * Converts the given line height `value` in pixels for a specific font `size`.
-      * @param value - The lineHeight to parse (eg. 1.6, '14px', '75%', '1.6em').
-      * @param size - The font size (in pixels) used to resolve relative `value`.
-      * @returns The effective line height in pixels (size * 1.2 if value is invalid).
-      * @see https://developer.mozilla.org/en-US/docs/Web/CSS/line-height
-      * @since 2.7.0
-      */
   function toLineHeight(value, size) {
     var matches = ('' + value).match(LINE_HEIGHT);
     if (!matches || matches[1] === 'normal') {
@@ -3627,28 +3284,20 @@
     } : function () {
       return value;
     };
-    var _iterator0 = _createForOfIteratorHelper$1(keys),
-      _step0;
+    var _iterator10 = _createForOfIteratorHelper$1(keys),
+      _step10;
     try {
-      for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
-        var prop = _step0.value;
+      for (_iterator10.s(); !(_step10 = _iterator10.n()).done;) {
+        var prop = _step10.value;
         ret[prop] = numberOrZero(read(prop));
       }
     } catch (err) {
-      _iterator0.e(err);
+      _iterator10.e(err);
     } finally {
-      _iterator0.f();
+      _iterator10.f();
     }
     return ret;
   }
-  /**
-   * Converts the given value into a TRBL object.
-   * @param value - If a number, set the value to all TRBL component,
-   *  else, if an object, use defined properties and sets undefined ones to 0.
-   *  x / y are shorthands for same value for left/right and top/bottom.
-   * @returns The padding values (top, right, bottom, left)
-   * @since 3.0.0
-   */
   function toTRBL(value) {
     return _readValueToProps(value, {
       top: 'y',
@@ -3657,37 +3306,15 @@
       left: 'x'
     });
   }
-  /**
-   * Converts the given value into a TRBL corners object (similar with css border-radius).
-   * @param value - If a number, set the value to all TRBL corner components,
-   *  else, if an object, use defined properties and sets undefined ones to 0.
-   * @returns The TRBL corner values (topLeft, topRight, bottomLeft, bottomRight)
-   * @since 3.0.0
-   */
   function toTRBLCorners(value) {
     return _readValueToProps(value, ['topLeft', 'topRight', 'bottomLeft', 'bottomRight']);
   }
-  /**
-   * Converts the given value into a padding object with pre-computed width/height.
-   * @param value - If a number, set the value to all TRBL component,
-   *  else, if an object, use defined properties and sets undefined ones to 0.
-   *  x / y are shorthands for same value for left/right and top/bottom.
-   * @returns The padding values (top, right, bottom, left, width, height)
-   * @since 2.7.0
-   */
   function toPadding(value) {
     var obj = toTRBL(value);
     obj.width = obj.left + obj.right;
     obj.height = obj.top + obj.bottom;
     return obj;
   }
-  /**
-   * Parses font options and returns the font object.
-   * @param options - A object that contains font options to be parsed.
-   * @param fallback - A object that contains fallback font options.
-   * @return The font object.
-   * @private
-   */
   function toFont(options, fallback) {
     options = options || {};
     fallback = fallback || defaults.font;
@@ -3711,17 +3338,6 @@
     font.string = toFontString(font);
     return font;
   }
-  /**
-   * Evaluates the given `inputs` sequentially and returns the first defined value.
-   * @param inputs - An array of values, falling back to the last value.
-   * @param context - If defined and the current value is a function, the value
-   * is called with `context` as first argument and the result becomes the new input.
-   * @param index - If defined and the current value is an array, the value
-   * at `index` become the new input.
-   * @param info - object to return information about resolution in
-   * @param info.cacheable - Will be set to `false` if option is not cacheable.
-   * @since 2.7.0
-   */
   function resolve(inputs, context, index, info) {
     var cacheable = true;
     var i, ilen, value;
@@ -3746,12 +3362,6 @@
       }
     }
   }
-  /**
-   * @param minmax
-   * @param grace
-   * @param beginAtZero
-   * @private
-   */
   function _addGrace(minmax, grace, beginAtZero) {
     var min = minmax.min,
       max = minmax.max;
@@ -3794,7 +3404,7 @@
       x: function x(_x2) {
         return _x2;
       },
-      setWidth: function setWidth(w) {},
+      setWidth: function setWidth(_w) {},
       textAlign: function textAlign(align) {
         return align;
       },
@@ -3810,44 +3420,51 @@
     return rtl ? getRightToLeftAdapter(rectX, width) : getLeftToRightAdapter();
   }
   function overrideTextDirection(ctx, direction) {
-    var style, original;
     if (direction === 'ltr' || direction === 'rtl') {
-      style = ctx.canvas.style;
-      original = [style.getPropertyValue('direction'), style.getPropertyPriority('direction')];
-      style.setProperty('direction', direction, 'important');
-      ctx.prevTextDirection = original;
+      ctx.prevTextDirection = ctx.direction;
+      ctx.direction = direction;
     }
   }
-  function restoreTextDirection(ctx, original) {
+  function restoreTextDirection(ctx, _original) {
+    var original = ctx.prevTextDirection;
     if (original !== undefined) {
       delete ctx.prevTextDirection;
-      ctx.canvas.style.setProperty('direction', original[0], original[1]);
+      ctx.direction = original;
     }
   }
+  var angleFns = {
+    between: _angleBetween,
+    compare: _angleDiff,
+    normalize: _normalizeAngle
+  };
+  var valueFns = {
+    between: _isBetween,
+    compare: function compare(a, b) {
+      return a - b;
+    },
+    normalize: function normalize(x) {
+      return x;
+    }
+  };
   function propertyFn(property) {
-    if (property === 'angle') {
-      return {
-        between: _angleBetween,
-        compare: _angleDiff,
-        normalize: _normalizeAngle
-      };
-    }
-    return {
-      between: _isBetween,
-      compare: function compare(a, b) {
-        return a - b;
-      },
-      normalize: function normalize(x) {
-        return x;
-      }
-    };
+    return property === 'angle' ? angleFns : valueFns;
   }
-  function normalizeSegment(_ref) {
-    var start = _ref.start,
-      end = _ref.end,
-      count = _ref.count,
-      loop = _ref.loop,
-      style = _ref.style;
+  function shouldStart(_ref, inside, startBound, prevValue, value) {
+    var between = _ref.between,
+      compare = _ref.compare;
+    return inside || between(startBound, prevValue, value) && compare(startBound, prevValue) !== 0;
+  }
+  function shouldStop(_ref2, inside, endBound, prevValue, value) {
+    var between = _ref2.between,
+      compare = _ref2.compare;
+    return !inside || compare(endBound, value) === 0 || between(endBound, prevValue, value);
+  }
+  function normalizeSegment(_ref3) {
+    var start = _ref3.start,
+      end = _ref3.end,
+      count = _ref3.count,
+      loop = _ref3.loop,
+      style = _ref3.style;
     return {
       start: start % count,
       end: end % count,
@@ -3898,10 +3515,10 @@
       startBound = bounds.start,
       endBound = bounds.end;
     var count = points.length;
-    var _propertyFn2 = propertyFn(property),
-      compare = _propertyFn2.compare,
-      between = _propertyFn2.between,
-      normalize = _propertyFn2.normalize;
+    var fns = propertyFn(property);
+    var compare = fns.compare,
+      between = fns.between,
+      normalize = fns.normalize;
     var _getSegment = getSegment(segment, points, bounds),
       start = _getSegment.start,
       end = _getSegment.end,
@@ -3911,18 +3528,6 @@
     var inside = false;
     var subStart = null;
     var value, point, prevValue;
-    var startIsBefore = function startIsBefore() {
-      return between(startBound, prevValue, value) && compare(startBound, prevValue) !== 0;
-    };
-    var endIsBefore = function endIsBefore() {
-      return compare(endBound, value) === 0 || between(endBound, prevValue, value);
-    };
-    var shouldStart = function shouldStart() {
-      return inside || startIsBefore();
-    };
-    var shouldStop = function shouldStop() {
-      return !inside || endIsBefore();
-    };
     for (var i = start, prev = start; i <= end; ++i) {
       point = points[i % count];
       if (point.skip) {
@@ -3933,10 +3538,10 @@
         continue;
       }
       inside = between(value, startBound, endBound);
-      if (subStart === null && shouldStart()) {
+      if (subStart === null && shouldStart(fns, inside, startBound, prevValue, value)) {
         subStart = compare(value, startBound) === 0 ? i : prev;
       }
-      if (subStart !== null && shouldStop()) {
+      if (subStart !== null && shouldStop(fns, inside, endBound, prevValue, value)) {
         result.push(normalizeSegment({
           start: subStart,
           end: i,
@@ -4091,11 +3696,11 @@
         start = e % count;
       }
     }
-    var _iterator1 = _createForOfIteratorHelper$1(segments),
-      _step1;
+    var _iterator11 = _createForOfIteratorHelper$1(segments),
+      _step11;
     try {
-      for (_iterator1.s(); !(_step1 = _iterator1.n()).done;) {
-        var segment = _step1.value;
+      for (_iterator11.s(); !(_step11 = _iterator11.n()).done;) {
+        var segment = _step11.value;
         start = spanGaps ? start : segment.start;
         var prev = points[start % count];
         var style = void 0;
@@ -4120,9 +3725,9 @@
         }
       }
     } catch (err) {
-      _iterator1.e(err);
+      _iterator11.e(err);
     } finally {
-      _iterator1.f();
+      _iterator11.f();
     }
     return result;
   }
@@ -4142,7 +3747,7 @@
       return false;
     }
     var cache = [];
-    var replacer = function replacer(key, value) {
+    var replacer = function replacer(_key, value) {
       if (!isPatternOrGradient(value)) {
         return value;
       }
@@ -4561,6 +4166,55 @@
       }
     }]);
   }();
+  function readsContext(descriptors, prop, value) {
+    return descriptors.isScriptable(prop) && isFunction(value) || descriptors.isIndexable(prop) && isArray(value);
+  }
+  function _animationsNeedContext(resolver) {
+    var descriptors = _descriptors(resolver);
+    var config = resolver.animations;
+    if (readsContext(descriptors, 'animations', config)) {
+      return true;
+    }
+    if (!isObject(config)) {
+      return false;
+    }
+    var configDescriptors = _descriptors(config, descriptors);
+    var options = [].concat(_toConsumableArray(Object.keys(defaults.animation)), ['properties']);
+    var _iterator = _createForOfIteratorHelper$1(Object.getOwnPropertyNames(config)),
+      _step;
+    try {
+      for (_iterator.s(); !(_step = _iterator.n()).done;) {
+        var key = _step.value;
+        var cfg = config[key];
+        if (readsContext(configDescriptors, key, cfg)) {
+          return true;
+        }
+        if (!isObject(cfg)) {
+          continue;
+        }
+        var cfgDescriptors = _descriptors(cfg, configDescriptors);
+        var _iterator2 = _createForOfIteratorHelper$1(options),
+          _step2;
+        try {
+          for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+            var option = _step2.value;
+            if (readsContext(cfgDescriptors, option, cfg[option])) {
+              return true;
+            }
+          }
+        } catch (err) {
+          _iterator2.e(err);
+        } finally {
+          _iterator2.f();
+        }
+      }
+    } catch (err) {
+      _iterator.e(err);
+    } finally {
+      _iterator.f();
+    }
+    return false;
+  }
   function awaitAll(animations, properties) {
     var running = [];
     var keys = Object.keys(properties);
@@ -4704,20 +4358,20 @@
     return subStack[indexValue] || (subStack[indexValue] = {});
   }
   function getLastIndexInStack(stack, vScale, positive, type) {
-    var _iterator = _createForOfIteratorHelper$1(vScale.getMatchingVisibleMetas(type).reverse()),
-      _step;
+    var _iterator3 = _createForOfIteratorHelper$1(vScale.getMatchingVisibleMetas(type).reverse()),
+      _step3;
     try {
-      for (_iterator.s(); !(_step = _iterator.n()).done;) {
-        var meta = _step.value;
+      for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+        var meta = _step3.value;
         var value = stack[meta.index];
         if (positive && value > 0 || !positive && value < 0) {
           return meta.index;
         }
       }
     } catch (err) {
-      _iterator.e(err);
+      _iterator3.e(err);
     } finally {
-      _iterator.f();
+      _iterator3.f();
     }
     return null;
   }
@@ -4781,25 +4435,24 @@
       return;
     }
     items = items || meta._parsed;
-    var _iterator2 = _createForOfIteratorHelper$1(items),
-      _step2;
-    try {
-      for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
-        var parsed = _step2.value;
-        var stacks = parsed._stacks;
-        if (!stacks || stacks[axis] === undefined || stacks[axis][datasetIndex] === undefined) {
-          continue;
-        }
-        delete stacks[axis][datasetIndex];
-        if (stacks[axis]._visualValues !== undefined && stacks[axis]._visualValues[datasetIndex] !== undefined) {
-          delete stacks[axis]._visualValues[datasetIndex];
-        }
+    for (var i = 0, ilen = items.length; i < ilen; ++i) {
+      var parsed = items[i];
+      if (parsed) {
+        clearItemStack(parsed._stacks, axis, datasetIndex);
       }
-    } catch (err) {
-      _iterator2.e(err);
-    } finally {
-      _iterator2.f();
     }
+  }
+  function clearItemStack(stacks, axis, datasetIndex) {
+    if (!stacks || stacks[axis] === undefined || stacks[axis][datasetIndex] === undefined) {
+      return;
+    }
+    delete stacks[axis][datasetIndex];
+    if (stacks[axis]._visualValues !== undefined && stacks[axis]._visualValues[datasetIndex] !== undefined) {
+      delete stacks[axis]._visualValues[datasetIndex];
+    }
+  }
+  function isNotInOrder(cur, prev, iAxis) {
+    return cur[iAxis] === null || prev && cur[iAxis] < prev[iAxis];
   }
   var isDirectUpdateMode = function isDirectUpdateMode(mode) {
     return mode === 'reset' || mode === 'none';
@@ -5000,13 +4653,14 @@
           } else {
             parsed = this.parsePrimitiveData(meta, data, start, count);
           }
-          var isNotInOrderComparedToPrev = function isNotInOrderComparedToPrev() {
-            return cur[iAxis] === null || prev && cur[iAxis] < prev[iAxis];
-          };
+          var _parsed = meta._parsed;
+          if (_parsed.length < start + count) {
+            _parsed.length = start + count;
+          }
           for (i = 0; i < count; ++i) {
-            meta._parsed[i + start] = cur = parsed[i];
+            _parsed[i + start] = cur = parsed[i];
             if (sorted) {
-              if (isNotInOrderComparedToPrev()) {
+              if (isNotInOrder(cur, prev, iAxis)) {
                 sorted = false;
               }
               prev = cur;
@@ -5226,6 +4880,12 @@
         }
       }
     }, {
+      key: "_isDataVisible",
+      value: function _isDataVisible(index) {
+        var element = this._cachedMeta.data[index];
+        return !(element && element.hidden);
+      }
+    }, {
       key: "getStyle",
       value: function getStyle(index, active) {
         var mode = active ? 'active' : 'default';
@@ -5301,14 +4961,20 @@
           return cached;
         }
         var options;
+        var cacheable = true;
         if (chart.options.animation !== false) {
           var config = this.chart.config;
           var scopeKeys = config.datasetAnimationScopeKeys(this._type, transition);
           var scopes = config.getOptionScopes(this.getDataset(), scopeKeys);
-          options = config.createResolver(scopes, this.getContext(index, active, transition));
+          options = config.createResolver(scopes);
+          if (cached === false || _animationsNeedContext(options)) {
+            cacheable = false;
+            cache[cacheKey] = false;
+            options = config.createResolver(scopes, this.getContext(index, active, transition));
+          }
         }
         var animations = new Animations(chart, options && options.animations);
-        if (options && options._cacheable) {
+        if (cacheable) {
           cache[cacheKey] = Object.freeze(animations);
         }
         return animations;
@@ -5365,6 +5031,18 @@
         });
       }
     }, {
+      key: "_clearHoverStyle",
+      value: function _clearHoverStyle(element, index) {
+        element.active = false;
+        if (index >= this._cachedMeta.data.length) {
+          return;
+        }
+        var sharedOptions = this.getSharedOptions(this.getStyle(index, false));
+        if (sharedOptions) {
+          element.options = sharedOptions;
+        }
+      }
+    }, {
       key: "removeHoverStyle",
       value: function removeHoverStyle(element, datasetIndex, index) {
         this._setStyle(element, index, 'active', false);
@@ -5395,22 +5073,24 @@
       value: function _resyncElements(resetNewElements) {
         var data = this._data;
         var elements = this._cachedMeta.data;
-        var _iterator3 = _createForOfIteratorHelper$1(this._syncList),
-          _step3;
+        var newElements = this._newElements = [];
+        var _iterator4 = _createForOfIteratorHelper$1(this._syncList),
+          _step4;
         try {
-          for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
-            var _step3$value = _slicedToArray(_step3.value, 3),
-              method = _step3$value[0],
-              arg1 = _step3$value[1],
-              arg2 = _step3$value[2];
+          for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+            var _step4$value = _slicedToArray(_step4.value, 3),
+              method = _step4$value[0],
+              arg1 = _step4$value[1],
+              arg2 = _step4$value[2];
             this[method](arg1, arg2);
           }
         } catch (err) {
-          _iterator3.e(err);
+          _iterator4.e(err);
         } finally {
-          _iterator3.f();
+          _iterator4.f();
         }
         this._syncList = [];
+        this._newElements = undefined;
         var numMeta = elements.length;
         var numData = data.length;
         var count = Math.min(numData, numMeta);
@@ -5421,6 +5101,26 @@
           this._insertElements(numMeta, numData - numMeta, resetNewElements);
         } else if (numData < numMeta) {
           this._removeElements(numData, numMeta - numData);
+        }
+        this._resetElements(newElements);
+      }
+    }, {
+      key: "_resetElements",
+      value: function _resetElements(elements) {
+        if (!elements.length) {
+          return;
+        }
+        var data = this._cachedMeta.data;
+        var items = new Set(elements);
+        var start = -1;
+        for (var i = 0; i <= data.length; i++) {
+          var isNew = i < data.length && items.has(data[i]);
+          if (isNew && start < 0) {
+            start = i;
+          } else if (!isNew && start >= 0) {
+            this.updateElements(data, start, i - start, 'reset');
+            start = -1;
+          }
         }
       }
     }, {
@@ -5443,6 +5143,11 @@
         }
         if (this._parsing) {
           move(meta._parsed);
+        }
+        if (this._newElements) {
+          var _this$_newElements;
+          (_this$_newElements = this._newElements).push.apply(_this$_newElements, _toConsumableArray(data.slice(start, end)));
+          return;
         }
         this.parse(start, count);
         if (resetNewElements) {
@@ -5487,7 +5192,7 @@
     }, {
       key: "_onDataPop",
       value: function _onDataPop() {
-        this._sync(['_removeElements', this._cachedMeta.data.length - 1, 1]);
+        this._sync(['_removeElements', this.getDataset().data.length, 1]);
       }
     }, {
       key: "_onDataShift",
@@ -5527,6 +5232,53 @@
       }));
     }
     return scale._cache.$bar;
+  }
+  function getGroupedMetas(chart, iScale, type, hasBar) {
+    var axisID = iScale.axis + 'AxisID';
+    var metasets = chart._getSortedDatasetMetas().filter(function (meta) {
+      return meta[axisID] === iScale.id && meta.type === type && meta.controller.options.grouped;
+    });
+    if (iScale.options.stacked === false) {
+      return metasets.filter(function (meta) {
+        return meta.visible;
+      });
+    }
+    if (metasets.every(function (meta) {
+      return meta.visible;
+    })) {
+      return metasets;
+    }
+    var visibleStacks = new Set(metasets.filter(function (meta) {
+      return meta.visible && hasBar(meta);
+    }).map(function (meta) {
+      return meta.stack;
+    }));
+    return metasets.filter(function (meta) {
+      return meta.visible || meta.stack !== undefined && visibleStacks.has(meta.stack);
+    });
+  }
+  function findParsed(meta, axis, value, dataIndex) {
+    var parsed = meta._parsed;
+    if (!meta._sorted) {
+      return parsed.find(function (item) {
+        return item[axis] === value;
+      });
+    }
+    var guess = parsed[dataIndex];
+    var isFirst = dataIndex === 0 || parsed[dataIndex - 1] && parsed[dataIndex - 1][axis] !== value;
+    if (guess && guess[axis] === value && isFirst) {
+      return guess;
+    }
+    var _lookupByKey2 = _lookupByKey(parsed, axis, value),
+      lo = _lookupByKey2.lo,
+      hi = _lookupByKey2.hi;
+    for (var _i2 = 0, _arr = [parsed[lo], parsed[hi]]; _i2 < _arr.length; _i2++) {
+      var item = _arr[_i2];
+      if (item && item[axis] === value) {
+        return item;
+      }
+    }
+    return undefined;
   }
   function computeMinSampleSize(meta) {
     var scale = meta.iScale;
@@ -5791,6 +5543,11 @@
         };
       }
     }, {
+      key: "_isDataVisible",
+      value: function _isDataVisible(index) {
+        return this.chart.getDataVisibility(index) && _superPropGet(BarController, "_isDataVisible", this, 3)([index]);
+      }
+    }, {
       key: "initialize",
       value: function initialize() {
         this.enableOptionSharing = true;
@@ -5846,27 +5603,25 @@
       key: "_getStacks",
       value: function _getStacks(last, dataIndex) {
         var iScale = this._cachedMeta.iScale;
-        var metasets = iScale.getMatchingVisibleMetas(this._type).filter(function (meta) {
-          return meta.controller.options.grouped;
-        });
         var stacked = iScale.options.stacked;
         var stacks = [];
         var currentParsed = this._cachedMeta.controller.getParsed(dataIndex);
         var iScaleValue = currentParsed && currentParsed[iScale.axis];
         var skipNull = function skipNull(meta) {
-          var parsed = meta._parsed.find(function (item) {
-            return item[iScale.axis] === iScaleValue;
-          });
+          var parsed = findParsed(meta, iScale.axis, iScaleValue, dataIndex);
           var val = parsed && parsed[meta.vScale.axis];
           if (isNullOrUndef(val) || isNaN(val)) {
             return true;
           }
         };
-        var _iterator4 = _createForOfIteratorHelper$1(metasets),
-          _step4;
+        var metasets = getGroupedMetas(this.chart, iScale, this._type, function (meta) {
+          return dataIndex === undefined || !skipNull(meta);
+        });
+        var _iterator5 = _createForOfIteratorHelper$1(metasets),
+          _step5;
         try {
-          for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
-            var meta = _step4.value;
+          for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
+            var meta = _step5.value;
             if (dataIndex !== undefined && skipNull(meta)) {
               continue;
             }
@@ -5878,9 +5633,9 @@
             }
           }
         } catch (err) {
-          _iterator4.e(err);
+          _iterator5.e(err);
         } finally {
-          _iterator4.f();
+          _iterator5.f();
         }
         if (!stacks.length) {
           stacks.push(undefined);
@@ -5911,17 +5666,21 @@
       value: function _getAxis() {
         var axis = {};
         var firstScaleAxisId = this.getFirstScaleIdForIndexAxis();
-        var _iterator5 = _createForOfIteratorHelper$1(this.chart.data.datasets),
-          _step5;
+        var chartType = this.chart.config.type;
+        var _iterator6 = _createForOfIteratorHelper$1(this.chart.data.datasets),
+          _step6;
         try {
-          for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
-            var dataset = _step5.value;
+          for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
+            var dataset = _step6.value;
+            if ((dataset.type || chartType) !== this._type) {
+              continue;
+            }
             axis[valueOrDefault(this.chart.options.indexAxis === 'x' ? dataset.xAxisID : dataset.yAxisID, firstScaleAxisId)] = true;
           }
         } catch (err) {
-          _iterator5.e(err);
+          _iterator6.e(err);
         } finally {
-          _iterator5.f();
+          _iterator6.f();
         }
         return Object.keys(axis);
       }
@@ -5957,15 +5716,32 @@
         };
       }
     }, {
+      key: "_resolveBase",
+      value: function _resolveBase(index) {
+        var _this4 = this;
+        var cache = this._cachedDataOpts;
+        if (cache.$base) {
+          return cache.$base.base;
+        }
+        var config = this.chart.config;
+        var scopes = config.getOptionScopes(this.getDataset(), config.datasetScopeKeys(this._type));
+        var values = config.resolveNamedOptions(scopes, ['base'], function () {
+          return _this4.getContext(index);
+        });
+        if (values.$shared) {
+          cache.$base = values;
+        }
+        return values.base;
+      }
+    }, {
       key: "_calculateBarValuePixels",
       value: function _calculateBarValuePixels(index) {
         var _this$_cachedMeta = this._cachedMeta,
           vScale = _this$_cachedMeta.vScale,
           _stacked = _this$_cachedMeta._stacked,
           datasetIndex = _this$_cachedMeta.index,
-          _this$options = this.options,
-          baseValue = _this$options.base,
-          minBarLength = _this$options.minBarLength;
+          minBarLength = this.options.minBarLength;
+        var baseValue = this._resolveBase(index);
         var actualBase = baseValue || 0;
         var parsed = this.getParsed(index);
         var custom = parsed._custom;
@@ -6017,8 +5793,7 @@
         return {
           size: size,
           base: base,
-          head: head,
-          center: head + size / 2
+          head: head
         };
       }
     }, {
@@ -6094,6 +5869,13 @@
       }
     }
   });
+  function categoryLabel$1(_ref2, parsed) {
+    var iScale = _ref2.iScale,
+      vScale = _ref2.vScale;
+    var scale = iScale.type === 'category' ? iScale : vScale.type === 'category' ? vScale : null;
+    var value = scale ? parsed[scale.axis] : null;
+    return isNumberFinite(value) ? scale.getLabelForValue(value) : '';
+  }
   var BubbleController = /*#__PURE__*/function (_DatasetController3) {
     function BubbleController() {
       _classCallCheck$1(this, BubbleController);
@@ -6157,7 +5939,7 @@
         var y = yScale.getLabelForValue(parsed.y);
         var r = parsed._custom;
         return {
-          label: labels[index] || '',
+          label: labels[index] || categoryLabel$1(meta, parsed),
           value: '(' + x + ', ' + y + (r ? ', ' + r : '') + ')'
         };
       }
@@ -6271,15 +6053,15 @@
   }
   var DoughnutController = /*#__PURE__*/function (_DatasetController4) {
     function DoughnutController(chart, datasetIndex) {
-      var _this4;
+      var _this5;
       _classCallCheck$1(this, DoughnutController);
-      _this4 = _callSuper(this, DoughnutController, [chart, datasetIndex]);
-      _this4.enableOptionSharing = true;
-      _this4.innerRadius = undefined;
-      _this4.outerRadius = undefined;
-      _this4.offsetX = undefined;
-      _this4.offsetY = undefined;
-      return _this4;
+      _this5 = _callSuper(this, DoughnutController, [chart, datasetIndex]);
+      _this5.enableOptionSharing = true;
+      _this5.innerRadius = undefined;
+      _this5.outerRadius = undefined;
+      _this5.offsetX = undefined;
+      _this5.offsetY = undefined;
+      return _this5;
     }
     _inherits$1(DoughnutController, _DatasetController4);
     return _createClass$1(DoughnutController, [{
@@ -6458,6 +6240,11 @@
         };
       }
     }, {
+      key: "_isDataVisible",
+      value: function _isDataVisible(index) {
+        return this.chart.getDataVisibility(index) && _superPropGet(DoughnutController, "_isDataVisible", this, 3)([index]);
+      }
+    }, {
       key: "getMaxBorderWidth",
       value: function getMaxBorderWidth(arcs) {
         var max = 0;
@@ -6544,7 +6331,7 @@
       return name !== 'spacing' && name !== 'spacingMode';
     },
     _indexable: function _indexable(name) {
-      return name !== 'spacing' && name !== 'spacingMode' && !name.startsWith('borderDash') && !name.startsWith('hoverBorderDash');
+      return name !== 'spacing' && name !== 'spacingMode' && !name.startsWith('borderDash');
     }
   });
   _defineProperty$1(DoughnutController, "overrides", {
@@ -6651,9 +6438,9 @@
           includeOptions = _this$_getSharedOptio4.includeOptions;
         var iAxis = iScale.axis;
         var vAxis = vScale.axis;
-        var _this$options2 = this.options,
-          spanGaps = _this$options2.spanGaps,
-          segment = _this$options2.segment;
+        var _this$options = this.options,
+          spanGaps = _this$options.spanGaps,
+          segment = _this$options.segment;
         var maxGapLength = isNumber(spanGaps) ? spanGaps : Number.POSITIVE_INFINITY;
         var directUpdate = this.chart._animationsDisabled || reset || mode === 'none';
         var end = start + count;
@@ -6727,12 +6514,12 @@
   });
   var PolarAreaController = /*#__PURE__*/function (_DatasetController6) {
     function PolarAreaController(chart, datasetIndex) {
-      var _this5;
+      var _this6;
       _classCallCheck$1(this, PolarAreaController);
-      _this5 = _callSuper(this, PolarAreaController, [chart, datasetIndex]);
-      _this5.innerRadius = undefined;
-      _this5.outerRadius = undefined;
-      return _this5;
+      _this6 = _callSuper(this, PolarAreaController, [chart, datasetIndex]);
+      _this6.innerRadius = undefined;
+      _this6.outerRadius = undefined;
+      return _this6;
     }
     _inherits$1(PolarAreaController, _DatasetController6);
     return _createClass$1(PolarAreaController, [{
@@ -6746,6 +6533,11 @@
           label: labels[index] || '',
           value: value
         };
+      }
+    }, {
+      key: "_isDataVisible",
+      value: function _isDataVisible(index) {
+        return this.chart.getDataVisibility(index) && _superPropGet(PolarAreaController, "_isDataVisible", this, 3)([index]);
       }
     }, {
       key: "parseObjectData",
@@ -6762,15 +6554,15 @@
     }, {
       key: "getMinMax",
       value: function getMinMax() {
-        var _this6 = this;
+        var _this7 = this;
         var meta = this._cachedMeta;
         var range = {
           min: Number.POSITIVE_INFINITY,
           max: Number.NEGATIVE_INFINITY
         };
-        meta.data.forEach(function (element, index) {
-          var parsed = _this6.getParsed(index).r;
-          if (!isNaN(parsed) && _this6.chart.getDataVisibility(index)) {
+        meta.data.forEach(function (_element, index) {
+          var parsed = _this7.getParsed(index).r;
+          if (!isNaN(parsed) && _this7.chart.getDataVisibility(index)) {
             if (parsed < range.min) {
               range.min = parsed;
             }
@@ -6846,11 +6638,11 @@
     }, {
       key: "countVisibleElements",
       value: function countVisibleElements() {
-        var _this7 = this;
+        var _this8 = this;
         var meta = this._cachedMeta;
         var count = 0;
-        meta.data.forEach(function (element, index) {
-          if (!isNaN(_this7.getParsed(index).r) && _this7.chart.getDataVisibility(index)) {
+        meta.data.forEach(function (_element, index) {
+          if (!isNaN(_this8.getParsed(index).r) && _this8.chart.getDataVisibility(index)) {
             count++;
           }
         });
@@ -6910,7 +6702,7 @@
             return [];
           }
         },
-        onClick: function onClick(e, legendItem, legend) {
+        onClick: function onClick(_e, legendItem, legend) {
           legend.chart.toggleDataVisibility(legendItem.index);
           legend.chart.update();
         }
@@ -7034,6 +6826,13 @@
       }
     }
   });
+  function categoryLabel(_ref3, parsed) {
+    var iScale = _ref3.iScale,
+      vScale = _ref3.vScale;
+    var scale = iScale.type === 'category' ? iScale : vScale.type === 'category' ? vScale : null;
+    var value = scale ? parsed[scale.axis] : null;
+    return isNumberFinite(value) ? scale.getLabelForValue(value) : '';
+  }
   var ScatterController = /*#__PURE__*/function (_DatasetController8) {
     function ScatterController() {
       _classCallCheck$1(this, ScatterController);
@@ -7051,7 +6850,7 @@
         var x = xScale.getLabelForValue(parsed.x);
         var y = yScale.getLabelForValue(parsed.y);
         return {
-          label: labels[index] || '',
+          label: labels[index] || categoryLabel(meta, parsed),
           value: '(' + x + ', ' + y + ')'
         };
       }
@@ -7116,9 +6915,9 @@
         var includeOptions = this.includeOptions(mode, sharedOptions);
         var iAxis = iScale.axis;
         var vAxis = vScale.axis;
-        var _this$options3 = this.options,
-          spanGaps = _this$options3.spanGaps,
-          segment = _this$options3.segment;
+        var _this$options2 = this.options,
+          spanGaps = _this$options2.spanGaps,
+          segment = _this$options2.segment;
         var maxGapLength = isNumber(spanGaps) ? spanGaps : Number.POSITIVE_INFINITY;
         var directUpdate = this.chart._animationsDisabled || reset || mode === 'none';
         var prevParsed = start > 0 && this.getParsed(start - 1);
@@ -7199,28 +6998,15 @@
     RadarController: RadarController,
     ScatterController: ScatterController
   });
-
-  /**
-   * @namespace Chart._adapters
-   * @since 2.8.0
-   * @private
-   */
   function _abstract() {
     throw new Error('This method is not implemented: Check that a complete date adapter is provided.');
   }
-  /**
-   * Date adapter (current used by the time scale)
-   * @namespace Chart._adapters._date
-   * @memberof Chart._adapters
-   * @private
-   */
   var DateAdapterBase = /*#__PURE__*/function () {
     function DateAdapterBase(options) {
       _classCallCheck$1(this, DateAdapterBase);
       _defineProperty$1(this, "options", void 0);
       this.options = options || {};
     }
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
     return _createClass$1(DateAdapterBase, [{
       key: "init",
       value: function init() {}
@@ -7261,18 +7047,7 @@
       }
     }], [{
       key: "override",
-      value:
-      /**
-      * Override default date adapter methods.
-      * Accepts type parameter to define options type.
-      * @example
-      * Chart._adapters._date.override<{myAdapterOption: string}>({
-      *   init() {
-      *     console.log(this.options.myAdapterOption);
-      *   }
-      * })
-      */
-      function override(members) {
+      value: function override(members) {
         Object.assign(DateAdapterBase.prototype, members);
       }
     }]);
@@ -7280,6 +7055,9 @@
   var adapters = {
     _date: DateAdapterBase
   };
+  function getAreaCenter(element, area, useFinalPosition) {
+    return element._getAreaCenter ? element._getAreaCenter(area, useFinalPosition) : undefined;
+  }
   function binarySearch(metaset, axis, value, intersect) {
     var controller = metaset.controller,
       data = metaset.data,
@@ -7354,16 +7132,21 @@
       return items;
     }
     var evaluationFunc = function evaluationFunc(element, datasetIndex, index) {
-      if (!includeInvisible && !_isPointInArea(element, chart.chartArea, 0)) {
+      if (!element.inRange(position.x, position.y, useFinalPosition)) {
         return;
       }
-      if (element.inRange(position.x, position.y, useFinalPosition)) {
-        items.push({
-          element: element,
-          datasetIndex: datasetIndex,
-          index: index
-        });
+      if (!includeInvisible) {
+        var areaCenter = getAreaCenter(element, chart.chartArea, useFinalPosition);
+        var visible = areaCenter === undefined ? _isPointInArea(element, chart.chartArea, 0) : areaCenter !== null;
+        if (!visible) {
+          return;
+        }
       }
+      items.push({
+        element: element,
+        datasetIndex: datasetIndex,
+        index: index
+      });
     };
     evaluateInteractionItems(chart, axis, position, evaluationFunc, true);
     return items;
@@ -7399,12 +7182,22 @@
       if (intersect && !inRange) {
         return;
       }
+      var areaCenter = getAreaCenter(element, chart.chartArea, useFinalPosition);
+      if (areaCenter !== undefined) {
+        var barCenter = areaCenter || (includeInvisible ? element.getCenterPoint(useFinalPosition) : null);
+        if (barCenter) {
+          addItem(distanceMetric(position, barCenter), element, datasetIndex, index);
+        }
+        return;
+      }
       var center = element.getCenterPoint(useFinalPosition);
       var pointInArea = !!includeInvisible || chart.isPointInArea(center);
       if (!pointInArea && !inRange) {
         return;
       }
-      var distance = distanceMetric(position, center);
+      addItem(distanceMetric(position, center), element, datasetIndex, index);
+    }
+    function addItem(distance, element, datasetIndex, index) {
       if (distance < minDistance) {
         items = [{
           element: element,
@@ -7557,11 +7350,11 @@
   }
   function buildStacks(layouts) {
     var stacks = {};
-    var _iterator6 = _createForOfIteratorHelper$1(layouts),
-      _step6;
+    var _iterator7 = _createForOfIteratorHelper$1(layouts),
+      _step7;
     try {
-      for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
-        var wrap = _step6.value;
+      for (_iterator7.s(); !(_step7 = _iterator7.n()).done;) {
+        var wrap = _step7.value;
         var stack = wrap.stack,
           pos = wrap.pos,
           stackWeight = wrap.stackWeight;
@@ -7578,9 +7371,9 @@
         _stack.weight += stackWeight;
       }
     } catch (err) {
-      _iterator6.e(err);
+      _iterator7.e(err);
     } finally {
-      _iterator6.f();
+      _iterator7.f();
     }
     return stacks;
   }
@@ -7724,11 +7517,11 @@
     var userPadding = params.padding;
     var x = chartArea.x,
       y = chartArea.y;
-    var _iterator7 = _createForOfIteratorHelper$1(boxes),
-      _step7;
+    var _iterator8 = _createForOfIteratorHelper$1(boxes),
+      _step8;
     try {
-      for (_iterator7.s(); !(_step7 = _iterator7.n()).done;) {
-        var layout = _step7.value;
+      for (_iterator8.s(); !(_step8 = _iterator8.n()).done;) {
+        var layout = _step8.value;
         var box = layout.box;
         var stack = stacks[layout.stack] || {
           placed: 0,
@@ -7766,9 +7559,9 @@
         }
       }
     } catch (err) {
-      _iterator7.e(err);
+      _iterator8.e(err);
     } finally {
-      _iterator7.f();
+      _iterator8.f();
     }
     chartArea.x = x;
     chartArea.y = y;
@@ -7797,7 +7590,7 @@
         chart.boxes.splice(index, 1);
       }
     },
-    configure: function configure(chart, item, options) {
+    configure: function configure(_chart, item, options) {
       item.fullSize = options.fullSize;
       item.position = options.position;
       item.weight = options.weight;
@@ -7875,18 +7668,20 @@
     }
     return _createClass$1(BasePlatform, [{
       key: "acquireContext",
-      value: function acquireContext(canvas, aspectRatio) {}
+      value: function acquireContext(_canvas, _aspectRatio) {
+        return undefined;
+      }
     }, {
       key: "releaseContext",
-      value: function releaseContext(context) {
+      value: function releaseContext(_context) {
         return false;
       }
     }, {
       key: "addEventListener",
-      value: function addEventListener(chart, type, listener) {}
+      value: function addEventListener(_chart, _type, _listener) {}
     }, {
       key: "removeEventListener",
-      value: function removeEventListener(chart, type, listener) {}
+      value: function removeEventListener(_chart, _type, _listener) {}
     }, {
       key: "getDevicePixelRatio",
       value: function getDevicePixelRatio() {
@@ -7904,12 +7699,12 @@
       }
     }, {
       key: "isAttached",
-      value: function isAttached(canvas) {
+      value: function isAttached(_canvas) {
         return true;
       }
     }, {
       key: "updateConfig",
-      value: function updateConfig(config) {}
+      value: function updateConfig(_config) {}
     }]);
   }();
   var BasicPlatform = /*#__PURE__*/function (_BasePlatform) {
@@ -8007,37 +7802,37 @@
     };
   }
   function nodeListContains(nodeList, canvas) {
-    var _iterator8 = _createForOfIteratorHelper$1(nodeList),
-      _step8;
+    var _iterator9 = _createForOfIteratorHelper$1(nodeList),
+      _step9;
     try {
-      for (_iterator8.s(); !(_step8 = _iterator8.n()).done;) {
-        var node = _step8.value;
+      for (_iterator9.s(); !(_step9 = _iterator9.n()).done;) {
+        var node = _step9.value;
         if (node === canvas || node.contains(canvas)) {
           return true;
         }
       }
     } catch (err) {
-      _iterator8.e(err);
+      _iterator9.e(err);
     } finally {
-      _iterator8.f();
+      _iterator9.f();
     }
   }
   function createAttachObserver(chart, type, listener) {
     var canvas = chart.canvas;
     var observer = new MutationObserver(function (entries) {
       var trigger = false;
-      var _iterator9 = _createForOfIteratorHelper$1(entries),
-        _step9;
+      var _iterator0 = _createForOfIteratorHelper$1(entries),
+        _step0;
       try {
-        for (_iterator9.s(); !(_step9 = _iterator9.n()).done;) {
-          var entry = _step9.value;
+        for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
+          var entry = _step0.value;
           trigger = trigger || nodeListContains(entry.addedNodes, canvas);
           trigger = trigger && !nodeListContains(entry.removedNodes, canvas);
         }
       } catch (err) {
-        _iterator9.e(err);
+        _iterator0.e(err);
       } finally {
-        _iterator9.f();
+        _iterator0.f();
       }
       if (trigger) {
         listener();
@@ -8053,18 +7848,18 @@
     var canvas = chart.canvas;
     var observer = new MutationObserver(function (entries) {
       var trigger = false;
-      var _iterator0 = _createForOfIteratorHelper$1(entries),
-        _step0;
+      var _iterator1 = _createForOfIteratorHelper$1(entries),
+        _step1;
       try {
-        for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
-          var entry = _step0.value;
+        for (_iterator1.s(); !(_step1 = _iterator1.n()).done;) {
+          var entry = _step1.value;
           trigger = trigger || nodeListContains(entry.removedNodes, canvas);
           trigger = trigger && !nodeListContains(entry.addedNodes, canvas);
         }
       } catch (err) {
-        _iterator0.e(err);
+        _iterator1.e(err);
       } finally {
-        _iterator0.f();
+        _iterator1.f();
       }
       if (trigger) {
         listener();
@@ -8268,15 +8063,14 @@
     }, {
       key: "getProps",
       value: function getProps(props, _final) {
-        var _this8 = this;
+        var _this9 = this;
         var anims = this.$animations;
         if (!_final || !anims) {
-          // let's not create an object, if not needed
           return this;
         }
         var ret = {};
         props.forEach(function (prop) {
-          ret[prop] = anims[prop] && anims[prop].active() ? anims[prop]._to : _this8[prop];
+          ret[prop] = anims[prop] && anims[prop].active() ? anims[prop]._to : _this9[prop];
         });
         return ret;
       }
@@ -8286,37 +8080,79 @@
   _defineProperty$1(Element, "defaultRoutes", undefined);
   function autoSkip(scale, ticks) {
     var tickOpts = scale.options.ticks;
-    var determinedMaxTicks = determineMaxTicks(scale);
+    var determinedMaxTicks = determineMaxTicks(scale, ticks);
     var ticksLimit = Math.min(tickOpts.maxTicksLimit || determinedMaxTicks, determinedMaxTicks);
     var majorIndices = tickOpts.major.enabled ? getMajorIndices(ticks) : [];
     var numMajorIndices = majorIndices.length;
-    var first = majorIndices[0];
-    var last = majorIndices[numMajorIndices - 1];
     var newTicks = [];
     if (numMajorIndices > ticksLimit) {
       skipMajors(ticks, newTicks, majorIndices, numMajorIndices / ticksLimit);
       return newTicks;
     }
-    var spacing = calculateSpacing(majorIndices, ticks, ticksLimit);
-    if (numMajorIndices > 0) {
-      var i, ilen;
-      var avgMajorSpacing = numMajorIndices > 1 ? Math.round((last - first) / (numMajorIndices - 1)) : null;
-      skip(ticks, newTicks, spacing, isNullOrUndef(avgMajorSpacing) ? 0 : first - avgMajorSpacing, first);
-      for (i = 0, ilen = numMajorIndices - 1; i < ilen; i++) {
-        skip(ticks, newTicks, spacing, majorIndices[i], majorIndices[i + 1]);
-      }
-      skip(ticks, newTicks, spacing, last, isNullOrUndef(avgMajorSpacing) ? ticks.length : last + avgMajorSpacing);
+    var step = Math.ceil(calculateSpacing(majorIndices, ticks, ticksLimit));
+    if (numMajorIndices === 0) {
+      skip(function (i) {
+        return newTicks.push(ticks[i]);
+      }, step, 0, ticks.length - 1);
       return newTicks;
     }
-    skip(ticks, newTicks, spacing);
+    if (isDescending(ticks)) {
+      var lastIndex = ticks.length - 1;
+      mirror(majorIndices, ticks.length);
+      keepFromMajors(ticks.length, majorIndices, step, function (i) {
+        return newTicks.push(ticks[lastIndex - i]);
+      });
+      return newTicks.reverse();
+    }
+    keepFromMajors(ticks.length, majorIndices, step, function (i) {
+      return newTicks.push(ticks[i]);
+    });
     return newTicks;
   }
-  function determineMaxTicks(scale) {
+  function keepFromMajors(count, majorIndices, step, keep) {
+    var numMajorIndices = majorIndices.length;
+    var first = majorIndices[0];
+    var last = majorIndices[numMajorIndices - 1];
+    var avgMajorSpacing = numMajorIndices > 1 ? Math.round((last - first) / (numMajorIndices - 1)) : null;
+    var headStart = avgMajorSpacing === null ? 0 : Math.max(first - avgMajorSpacing, 0);
+    var tailEnd = avgMajorSpacing === null ? count - 1 : last + avgMajorSpacing - step;
+    skip(keep, step, first - Math.floor((first - headStart) / step) * step, first - step);
+    for (var i = 0; i < numMajorIndices; i++) {
+      var end = i < numMajorIndices - 1 ? majorIndices[i + 1] - step : tailEnd;
+      skip(keep, step, majorIndices[i], Math.min(Math.max(end, majorIndices[i]), count - 1));
+    }
+  }
+  function mirror(indices, length) {
+    indices.reverse();
+    for (var i = 0; i < indices.length; i++) {
+      indices[i] = length - 1 - indices[i];
+    }
+  }
+  function isDescending(ticks) {
+    var first = ticks[0].value;
+    var last = ticks[ticks.length - 1].value;
+    return typeof first === 'number' && typeof last === 'number' && first > last;
+  }
+  function determineMaxTicks(scale, ticks) {
     var offset = scale.options.offset;
     var tickLength = scale._tickSize();
     var maxScale = scale._length / tickLength + (offset ? 0 : 1);
     var maxChart = scale._maxLength / tickLength;
-    return Math.floor(Math.min(maxScale, maxChart));
+    var maxTicks = Math.floor(Math.min(maxScale, maxChart));
+    var fromValues = countFromValues(scale, ticks, tickLength);
+    return Number.isFinite(fromValues) ? Math.min(maxTicks, fromValues) : maxTicks;
+  }
+  function countFromValues(scale, ticks, tickLength) {
+    if (!ticks.length) {
+      return NaN;
+    }
+    var first = toAxis(scale, ticks[0].value);
+    var last = toAxis(scale, ticks[ticks.length - 1].value);
+    var room = Math.abs(last - first) / scale._valueRange * scale._length / tickLength;
+    return Math.floor(room * (1 + 1e-9)) + 1;
+  }
+  function toAxis(scale, value) {
+    return scale._valueToAxis ? scale._valueToAxis(value) : +value;
   }
   function calculateSpacing(majorIndices, ticks, ticksLimit) {
     var evenMajorSpacing = getEvenSpacing(majorIndices);
@@ -8324,12 +8160,19 @@
     if (!evenMajorSpacing) {
       return Math.max(spacing, 1);
     }
-    var factors = _factorize(evenMajorSpacing);
-    for (var i = 0, ilen = factors.length - 1; i < ilen; i++) {
-      var factor = factors[i];
-      if (factor > spacing) {
-        return factor;
+    var _iterator10 = _createForOfIteratorHelper$1(_factorize(evenMajorSpacing)),
+      _step10;
+    try {
+      for (_iterator10.s(); !(_step10 = _iterator10.n()).done;) {
+        var factor = _step10.value;
+        if (factor > spacing) {
+          return factor;
+        }
       }
+    } catch (err) {
+      _iterator10.e(err);
+    } finally {
+      _iterator10.f();
     }
     return Math.max(spacing, 1);
   }
@@ -8356,27 +8199,9 @@
       }
     }
   }
-  function skip(ticks, newTicks, spacing, majorStart, majorEnd) {
-    var start = valueOrDefault(majorStart, 0);
-    var end = Math.min(valueOrDefault(majorEnd, ticks.length), ticks.length);
-    var count = 0;
-    var length, i, next;
-    spacing = Math.ceil(spacing);
-    if (majorEnd) {
-      length = majorEnd - majorStart;
-      spacing = length / Math.floor(length / spacing);
-    }
-    next = start;
-    while (next < 0) {
-      count++;
-      next = Math.round(start + count * spacing);
-    }
-    for (i = Math.max(start, 0); i < end; i++) {
-      if (i === next) {
-        newTicks.push(ticks[i]);
-        count++;
-        next = Math.round(start + count * spacing);
-      }
+  function skip(keep, step, start, end) {
+    for (var i = start; i <= end; i += step) {
+      keep(i);
     }
   }
   function getEvenSpacing(arr) {
@@ -8385,7 +8210,7 @@
     if (len < 2) {
       return false;
     }
-    for (diff = arr[0], i = 1; i < len; ++i) {
+    for (diff = arr[1] - arr[0], i = 2; i < len; ++i) {
       if (arr[i] - arr[i - 1] !== diff) {
         return false;
       }
@@ -8525,57 +8350,57 @@
   }
   var Scale = /*#__PURE__*/function (_Element2) {
     function Scale(cfg) {
-      var _this9;
+      var _this0;
       _classCallCheck$1(this, Scale);
-      _this9 = _callSuper(this, Scale);
-      _this9.id = cfg.id;
-      _this9.type = cfg.type;
-      _this9.options = undefined;
-      _this9.ctx = cfg.ctx;
-      _this9.chart = cfg.chart;
-      _this9.top = undefined;
-      _this9.bottom = undefined;
-      _this9.left = undefined;
-      _this9.right = undefined;
-      _this9.width = undefined;
-      _this9.height = undefined;
-      _this9._margins = {
+      _this0 = _callSuper(this, Scale);
+      _this0.id = cfg.id;
+      _this0.type = cfg.type;
+      _this0.options = undefined;
+      _this0.ctx = cfg.ctx;
+      _this0.chart = cfg.chart;
+      _this0.top = undefined;
+      _this0.bottom = undefined;
+      _this0.left = undefined;
+      _this0.right = undefined;
+      _this0.width = undefined;
+      _this0.height = undefined;
+      _this0._margins = {
         left: 0,
         right: 0,
         top: 0,
         bottom: 0
       };
-      _this9.maxWidth = undefined;
-      _this9.maxHeight = undefined;
-      _this9.paddingTop = undefined;
-      _this9.paddingBottom = undefined;
-      _this9.paddingLeft = undefined;
-      _this9.paddingRight = undefined;
-      _this9.axis = undefined;
-      _this9.labelRotation = undefined;
-      _this9.min = undefined;
-      _this9.max = undefined;
-      _this9._range = undefined;
-      _this9.ticks = [];
-      _this9._gridLineItems = null;
-      _this9._labelItems = null;
-      _this9._labelSizes = null;
-      _this9._length = 0;
-      _this9._maxLength = 0;
-      _this9._longestTextCache = {};
-      _this9._startPixel = undefined;
-      _this9._endPixel = undefined;
-      _this9._reversePixels = false;
-      _this9._userMax = undefined;
-      _this9._userMin = undefined;
-      _this9._suggestedMax = undefined;
-      _this9._suggestedMin = undefined;
-      _this9._ticksLength = 0;
-      _this9._borderValue = 0;
-      _this9._cache = {};
-      _this9._dataLimitsCached = false;
-      _this9.$context = undefined;
-      return _this9;
+      _this0.maxWidth = undefined;
+      _this0.maxHeight = undefined;
+      _this0.paddingTop = undefined;
+      _this0.paddingBottom = undefined;
+      _this0.paddingLeft = undefined;
+      _this0.paddingRight = undefined;
+      _this0.axis = undefined;
+      _this0.labelRotation = undefined;
+      _this0.min = undefined;
+      _this0.max = undefined;
+      _this0._range = undefined;
+      _this0.ticks = [];
+      _this0._gridLineItems = null;
+      _this0._labelItems = null;
+      _this0._labelSizes = null;
+      _this0._length = 0;
+      _this0._maxLength = 0;
+      _this0._longestTextCache = {};
+      _this0._startPixel = undefined;
+      _this0._endPixel = undefined;
+      _this0._reversePixels = false;
+      _this0._userMax = undefined;
+      _this0._userMin = undefined;
+      _this0._suggestedMax = undefined;
+      _this0._suggestedMin = undefined;
+      _this0._ticksLength = 0;
+      _this0._borderValue = 0;
+      _this0._cache = {};
+      _this0._dataLimitsCached = false;
+      _this0.$context = undefined;
+      return _this0;
     }
     _inherits$1(Scale, _Element2);
     return _createClass$1(Scale, [{
@@ -8685,10 +8510,10 @@
     }, {
       key: "update",
       value: function update(maxWidth, maxHeight, margins) {
-        var _this$options4 = this.options,
-          beginAtZero = _this$options4.beginAtZero,
-          grace = _this$options4.grace,
-          tickOpts = _this$options4.ticks;
+        var _this$options3 = this.options,
+          beginAtZero = _this$options3.beginAtZero,
+          grace = _this$options3.grace,
+          tickOpts = _this$options3.ticks;
         var sampleSize = tickOpts.sampleSize;
         this.beforeUpdate();
         this.maxWidth = maxWidth;
@@ -8902,10 +8727,10 @@
           height: 0
         };
         var chart = this.chart,
-          _this$options5 = this.options,
-          tickOpts = _this$options5.ticks,
-          titleOpts = _this$options5.title,
-          gridOpts = _this$options5.grid;
+          _this$options4 = this.options,
+          tickOpts = _this$options4.ticks,
+          titleOpts = _this$options4.title,
+          gridOpts = _this$options4.grid;
         var display = this._isVisible();
         var isHorizontal = this.isHorizontal();
         if (display) {
@@ -8949,11 +8774,11 @@
     }, {
       key: "_calculatePadding",
       value: function _calculatePadding(first, last, sin, cos) {
-        var _this$options6 = this.options,
-          _this$options6$ticks = _this$options6.ticks,
-          align = _this$options6$ticks.align,
-          padding = _this$options6$ticks.padding,
-          position = _this$options6.position;
+        var _this$options5 = this.options,
+          _this$options5$ticks = _this$options5.ticks,
+          align = _this$options5$ticks.align,
+          padding = _this$options5$ticks.padding,
+          position = _this$options5.position;
         var isRotated = this.labelRotation !== 0;
         var labelsBelowTicks = position !== 'top' && this.axis === 'x';
         if (this.isHorizontal()) {
@@ -9011,9 +8836,9 @@
     }, {
       key: "isHorizontal",
       value: function isHorizontal() {
-        var _this$options7 = this.options,
-          axis = _this$options7.axis,
-          position = _this$options7.position;
+        var _this$options6 = this.options,
+          axis = _this$options6.axis,
+          position = _this$options6.position;
         return position === 'top' || position === 'bottom' || axis === 'x';
       }
     }, {
@@ -9026,14 +8851,15 @@
       value: function _convertTicksToLabels(ticks) {
         this.beforeTickToLabelConversion();
         this.generateTickLabels(ticks);
-        var i, ilen;
+        var i, ilen, tick;
+        var count = 0;
         for (i = 0, ilen = ticks.length; i < ilen; i++) {
-          if (isNullOrUndef(ticks[i].label)) {
-            ticks.splice(i, 1);
-            ilen--;
-            i--;
+          tick = ticks[i];
+          if (!isNullOrUndef(tick.label)) {
+            ticks[count++] = tick;
           }
         }
+        ticks.length = count;
         this.afterTickToLabelConversion();
       }
     }, {
@@ -9472,9 +9298,9 @@
     }, {
       key: "_getXAxisLabelAlignment",
       value: function _getXAxisLabelAlignment() {
-        var _this$options8 = this.options,
-          position = _this$options8.position,
-          ticks = _this$options8.ticks;
+        var _this$options7 = this.options,
+          position = _this$options7.position,
+          ticks = _this$options7.ticks;
         var rotation = -toRadians(this.labelRotation);
         if (rotation) {
           return position === 'top' ? 'left' : 'right';
@@ -9492,12 +9318,12 @@
     }, {
       key: "_getYAxisLabelAlignment",
       value: function _getYAxisLabelAlignment(tl) {
-        var _this$options9 = this.options,
-          position = _this$options9.position,
-          _this$options9$ticks = _this$options9.ticks,
-          crossAlign = _this$options9$ticks.crossAlign,
-          mirror = _this$options9$ticks.mirror,
-          padding = _this$options9$ticks.padding;
+        var _this$options8 = this.options,
+          position = _this$options8.position,
+          _this$options8$ticks = _this$options8.ticks,
+          crossAlign = _this$options8$ticks.crossAlign,
+          mirror = _this$options8$ticks.mirror,
+          padding = _this$options8$ticks.padding;
         var labelSizes = this._getLabelSizes();
         var tickAndPadding = tl + padding;
         var widest = labelSizes.widest.width;
@@ -9673,9 +9499,9 @@
       value: function drawBorder() {
         var chart = this.chart,
           ctx = this.ctx,
-          _this$options0 = this.options,
-          border = _this$options0.border,
-          grid = _this$options0.grid;
+          _this$options9 = this.options,
+          border = _this$options9.border,
+          grid = _this$options9.grid;
         var borderOpts = border.setContext(this.getContext());
         var axisWidth = border.display ? borderOpts.width : 0;
         if (!axisWidth) {
@@ -9715,11 +9541,11 @@
           clipArea(ctx, area);
         }
         var items = this.getLabelItems(chartArea);
-        var _iterator1 = _createForOfIteratorHelper$1(items),
-          _step1;
+        var _iterator11 = _createForOfIteratorHelper$1(items),
+          _step11;
         try {
-          for (_iterator1.s(); !(_step1 = _iterator1.n()).done;) {
-            var item = _step1.value;
+          for (_iterator11.s(); !(_step11 = _iterator11.n()).done;) {
+            var item = _step11.value;
             var renderTextOptions = item.options;
             var tickFont = item.font;
             var label = item.label;
@@ -9727,9 +9553,9 @@
             renderText(ctx, label, 0, y, tickFont, renderTextOptions);
           }
         } catch (err) {
-          _iterator1.e(err);
+          _iterator11.e(err);
         } finally {
-          _iterator1.f();
+          _iterator11.f();
         }
         if (area) {
           unclipArea(ctx);
@@ -9739,10 +9565,10 @@
       key: "drawTitle",
       value: function drawTitle() {
         var ctx = this.ctx,
-          _this$options1 = this.options,
-          position = _this$options1.position,
-          title = _this$options1.title,
-          reverse = _this$options1.reverse;
+          _this$options0 = this.options,
+          position = _this$options0.position,
+          title = _this$options0.title,
+          reverse = _this$options0.reverse;
         if (!title.display) {
           return;
         }
@@ -9789,7 +9615,7 @@
     }, {
       key: "_layers",
       value: function _layers() {
-        var _this0 = this;
+        var _this1 = this;
         var opts = this.options;
         var tz = opts.ticks && opts.ticks.z || 0;
         var gz = valueOrDefault(opts.grid && opts.grid.z, -1);
@@ -9798,26 +9624,26 @@
           return [{
             z: tz,
             draw: function draw(chartArea) {
-              _this0.draw(chartArea);
+              _this1.draw(chartArea);
             }
           }];
         }
         return [{
           z: gz,
           draw: function draw(chartArea) {
-            _this0.drawBackground();
-            _this0.drawGrid(chartArea);
-            _this0.drawTitle();
+            _this1.drawBackground();
+            _this1.drawGrid(chartArea);
+            _this1.drawTitle();
           }
         }, {
           z: bz,
           draw: function draw() {
-            _this0.drawBorder();
+            _this1.drawBorder();
           }
         }, {
           z: tz,
           draw: function draw(chartArea) {
-            _this0.drawLabels(chartArea);
+            _this1.drawLabels(chartArea);
           }
         }];
       }
@@ -10046,15 +9872,15 @@
     }, {
       key: "_each",
       value: function _each(method, args, typedRegistry) {
-        var _this1 = this;
+        var _this10 = this;
         _toConsumableArray(args).forEach(function (arg) {
-          var reg = typedRegistry || _this1._getRegistryForType(arg);
-          if (typedRegistry || reg.isForType(arg) || reg === _this1.plugins && arg.id) {
-            _this1._exec(method, reg, arg);
-          } else {
-            each(arg, function (item) {
-              var itemReg = typedRegistry || _this1._getRegistryForType(item);
-              _this1._exec(method, itemReg, item);
+          var reg = typedRegistry || _this10._getRegistryForType(arg);
+          if (typedRegistry || reg.isForType(arg) || reg === _this10.plugins && arg.id) {
+            _this10._exec(method, reg, arg);
+          } else if (arg && _typeof$1(arg) === 'object') {
+            Object.values(arg).forEach(function (item) {
+              var itemReg = typedRegistry || _this10._getRegistryForType(item);
+              _this10._exec(method, itemReg, item);
             });
           }
         });
@@ -10103,7 +9929,7 @@
           this._notify(this._init, chart, 'install');
         }
         if (this._init === undefined) {
-          return;
+          return undefined;
         }
         var descriptors = filter ? this._descriptors(chart).filter(filter) : this._descriptors(chart);
         var result = this._notify(descriptors, chart, hook, args);
@@ -10118,11 +9944,11 @@
       key: "_notify",
       value: function _notify(descriptors, chart, hook, args) {
         args = args || {};
-        var _iterator10 = _createForOfIteratorHelper$1(descriptors),
-          _step10;
+        var _iterator12 = _createForOfIteratorHelper$1(descriptors),
+          _step12;
         try {
-          for (_iterator10.s(); !(_step10 = _iterator10.n()).done;) {
-            var descriptor = _step10.value;
+          for (_iterator12.s(); !(_step12 = _iterator12.n()).done;) {
+            var descriptor = _step12.value;
             var plugin = descriptor.plugin;
             var method = plugin[hook];
             var params = [chart, args, descriptor.options];
@@ -10131,9 +9957,9 @@
             }
           }
         } catch (err) {
-          _iterator10.e(err);
+          _iterator12.e(err);
         } finally {
-          _iterator10.f();
+          _iterator12.f();
         }
         return true;
       }
@@ -10188,8 +10014,8 @@
       plugins.push(registry.getPlugin(keys[i]));
     }
     var local = config.plugins || [];
-    for (var _i2 = 0; _i2 < local.length; _i2++) {
-      var plugin = local[_i2];
+    for (var _i3 = 0; _i3 < local.length; _i3++) {
+      var plugin = local[_i3];
       if (plugins.indexOf(plugin) === -1) {
         plugins.push(plugin);
         localIds[plugin.id] = true;
@@ -10209,16 +10035,16 @@
     }
     return options;
   }
-  function createDescriptors(chart, _ref2, options, all) {
-    var plugins = _ref2.plugins,
-      localIds = _ref2.localIds;
+  function createDescriptors(chart, _ref4, options, all) {
+    var plugins = _ref4.plugins,
+      localIds = _ref4.localIds;
     var result = [];
     var context = chart.getContext();
-    var _iterator11 = _createForOfIteratorHelper$1(plugins),
-      _step11;
+    var _iterator13 = _createForOfIteratorHelper$1(plugins),
+      _step13;
     try {
-      for (_iterator11.s(); !(_step11 = _iterator11.n()).done;) {
-        var plugin = _step11.value;
+      for (_iterator13.s(); !(_step13 = _iterator13.n()).done;) {
+        var plugin = _step13.value;
         var id = plugin.id;
         var opts = getOpts(options[id], all);
         if (opts === null) {
@@ -10233,15 +10059,15 @@
         });
       }
     } catch (err) {
-      _iterator11.e(err);
+      _iterator13.e(err);
     } finally {
-      _iterator11.f();
+      _iterator13.f();
     }
     return result;
   }
-  function pluginOpts(config, _ref3, opts, context) {
-    var plugin = _ref3.plugin,
-      local = _ref3.local;
+  function pluginOpts(config, _ref5, opts, context) {
+    var plugin = _ref5.plugin,
+      local = _ref5.local;
     var keys = config.pluginScopeKeys(plugin);
     var scopes = config.getOptionScopes(opts, keys);
     if (local && plugin.defaults) {
@@ -10283,47 +10109,50 @@
       return 'y';
     }
   }
-  function determineAxis(id) {
+  function axisFromFirstLetter(id, scaleClass) {
+    var axis = id.length > 1 && idMatchesAxis(id[0].toLowerCase());
+    if (!axis || !scaleClass) {
+      return axis;
+    }
+    return axis === 'r' === _isRadialScale(scaleClass.prototype) ? axis : undefined;
+  }
+  function axisFromType(id, type) {
+    var scaleClass = registry.scales.get(type);
+    var typeDefaults = defaults.scales[type] || {};
+    return axisFromFirstLetter(id, scaleClass) || typeDefaults.axis || axisFromPosition(typeDefaults.position) || (scaleClass && _isRadialScale(scaleClass.prototype) ? 'r' : undefined);
+  }
+  function determineAxis(id, scaleOptions, boundAxis) {
     if (idMatchesAxis(id)) {
       return id;
     }
-    for (var _len1 = arguments.length, scaleOptions = new Array(_len1 > 1 ? _len1 - 1 : 0), _key1 = 1; _key1 < _len1; _key1++) {
-      scaleOptions[_key1 - 1] = arguments[_key1];
-    }
-    for (var _i3 = 0, _scaleOptions = scaleOptions; _i3 < _scaleOptions.length; _i3++) {
-      var opts = _scaleOptions[_i3];
-      var axis = opts.axis || axisFromPosition(opts.position) || id.length > 1 && idMatchesAxis(id[0].toLowerCase());
-      if (axis) {
-        return axis;
-      }
+    var axis = scaleOptions.axis || axisFromPosition(scaleOptions.position) || boundAxis || axisFromType(id, scaleOptions.type);
+    if (axis) {
+      return axis;
     }
     throw new Error("Cannot determine type of '".concat(id, "' axis. Please provide 'axis' or 'position' option."));
   }
-  function getAxisFromDataset(id, axis, dataset) {
-    if (dataset[axis + 'AxisID'] === id) {
-      return {
-        axis: axis
-      };
-    }
-  }
   function retrieveAxisFromDatasets(id, config) {
-    if (config.data && config.data.datasets) {
-      var boundDs = config.data.datasets.filter(function (d) {
-        return d.xAxisID === id || d.yAxisID === id;
+    var datasets = config.data && config.data.datasets || [];
+    var dataset = datasets.find(function (d) {
+      return d.xAxisID === id || d.yAxisID === id || d.rAxisID === id;
+    });
+    if (dataset) {
+      return ['x', 'y', 'r'].find(function (axis) {
+        return dataset[axis + 'AxisID'] === id;
       });
-      if (boundDs.length) {
-        return getAxisFromDataset(id, 'x', boundDs[0]) || getAxisFromDataset(id, 'y', boundDs[0]);
-      }
     }
-    return {};
   }
-  function mergeScaleConfig(config, options) {
+  var hasOwnType = function hasOwnType(obj) {
+    return isObject(obj) && _hasOwn(obj, 'type');
+  };
+  function splitScaleConfig(config, options, records) {
     var chartDefaults = overrides[config.type] || {
       scales: {}
     };
     var configScales = options.scales || {};
     var chartIndexAxis = getIndexAxis(config.type, options);
-    var scales = Object.create(null);
+    var stored = Object.create(null);
+    var sources = Object.create(null);
     Object.keys(configScales).forEach(function (id) {
       var scaleConf = configScales[id];
       if (!isObject(scaleConf)) {
@@ -10332,12 +10161,22 @@
       if (scaleConf._proxy) {
         return console.warn("Ignoring resolver passed as options for scale: ".concat(id));
       }
-      var axis = determineAxis(id, scaleConf, retrieveAxisFromDatasets(id, config), defaults.scales[scaleConf.type]);
+      var axis = determineAxis(id, scaleConf, retrieveAxisFromDatasets(id, config));
       var defaultId = getDefaultScaleIDFromAxis(axis, chartIndexAxis);
       var defaultScaleOptions = chartDefaults.scales || {};
-      scales[id] = mergeIf(Object.create(null), [{
+      var record = records.get(scaleConf) || {
+        implied: false
+      };
+      stored[id] = mergeIf(Object.create(null), [{
         axis: axis
-      }, scaleConf, defaultScaleOptions[axis], defaultScaleOptions[defaultId]]);
+      }, scaleConf]);
+      sources[id] = {
+        chart: [defaultScaleOptions[axis], defaultScaleOptions[defaultId]],
+        datasets: [],
+        scaleType: undefined,
+        implied: record.implied
+      };
+      records.set(stored[id], record);
     });
     config.data.datasets.forEach(function (dataset) {
       var type = dataset.type || config.type;
@@ -10347,22 +10186,75 @@
       Object.keys(defaultScaleOptions).forEach(function (defaultID) {
         var axis = getAxisFromDefaultScaleID(defaultID, indexAxis);
         var id = dataset[axis + 'AxisID'] || axis;
-        scales[id] = scales[id] || Object.create(null);
-        mergeIf(scales[id], [{
-          axis: axis
-        }, configScales[id], defaultScaleOptions[defaultID]]);
+        if (!stored[id]) {
+          var record = records.get(configScales[id]) || {
+            implied: true
+          };
+          stored[id] = mergeIf(Object.create(null), [{
+            axis: axis
+          }, configScales[id]]);
+          sources[id] = {
+            chart: [],
+            datasets: [],
+            scaleType: undefined,
+            implied: record.implied
+          };
+          records.set(stored[id], record);
+        }
+        sources[id].datasets.push(defaultScaleOptions[defaultID]);
       });
     });
-    Object.keys(scales).forEach(function (key) {
-      var scale = scales[key];
-      mergeIf(scale, [defaults.scales[scale.type], defaults.scale]);
+    Object.keys(stored).forEach(function (id) {
+      var _sources$id = sources[id],
+        chart = _sources$id.chart,
+        datasets = _sources$id.datasets;
+      var typed = hasOwnType(stored[id]) ? stored[id] : chart.find(hasOwnType) || datasets.find(hasOwnType);
+      sources[id].scaleType = defaults.scales[typed && typed.type];
     });
-    return scales;
+    return {
+      stored: stored,
+      sources: sources
+    };
   }
-  function initOptions(config) {
+  function deriveScaleOptions(sources) {
+    var scales = Object.create(null);
+    Object.keys(sources).forEach(function (id) {
+      var _sources$id2 = sources[id],
+        chart = _sources$id2.chart,
+        datasets = _sources$id2.datasets,
+        scaleType = _sources$id2.scaleType,
+        implied = _sources$id2.implied;
+      var scale = scales[id] = Object.create(null);
+      if (!implied) {
+        mergeIf(scale, chart);
+      }
+      mergeIf(scale, datasets);
+      mergeIf(scale, scaleType);
+    });
+    return {
+      scales: scales
+    };
+  }
+  function mergeScaleConfig(config, options, records) {
+    var _splitScaleConfig = splitScaleConfig(config, options, records),
+      stored = _splitScaleConfig.stored,
+      sources = _splitScaleConfig.sources;
+    Object.keys(stored).forEach(function (id) {
+      var _sources$id3 = sources[id],
+        chart = _sources$id3.chart,
+        datasets = _sources$id3.datasets,
+        scaleType = _sources$id3.scaleType;
+      mergeIf(stored[id], chart);
+      mergeIf(stored[id], datasets);
+      mergeIf(stored[id], [scaleType, defaults.scale]);
+    });
+    options.scales = stored;
+    return sources;
+  }
+  function initOptions(config, records) {
     var options = config.options || (config.options = {});
     options.plugins = valueOrDefault(options.plugins, {});
-    options.scales = mergeScaleConfig(config, options);
+    return mergeScaleConfig(config, options, records);
   }
   function initData(data) {
     data = data || {};
@@ -10373,7 +10265,6 @@
   function initConfig(config) {
     config = config || {};
     config.data = initData(config.data);
-    initOptions(config);
     return config;
   }
   var keyCache = new Map();
@@ -10397,10 +10288,18 @@
     function Config(config) {
       _classCallCheck$1(this, Config);
       this._config = initConfig(config);
+      this._scaleRecords = new WeakMap();
+      this._scaleSources = initOptions(this._config, this._scaleRecords);
+      this._derived = undefined;
       this._scopeCache = new Map();
       this._resolverCache = new Map();
     }
     return _createClass$1(Config, [{
+      key: "_derivedOptions",
+      get: function get() {
+        return this._derived || (this._derived = deriveScaleOptions(this._scaleSources));
+      }
+    }, {
       key: "platform",
       get: function get() {
         return this._config.platform;
@@ -10439,7 +10338,8 @@
       value: function update() {
         var config = this._config;
         this.clearCache();
-        initOptions(config);
+        this._scaleSources = initOptions(config, this._scaleRecords);
+        this._derived = undefined;
       }
     }, {
       key: "clearCache",
@@ -10554,17 +10454,17 @@
           var subResolver = this.createResolver(scopes, context, subPrefixes);
           options = _attachContext(resolver, context, subResolver);
         }
-        var _iterator12 = _createForOfIteratorHelper$1(names),
-          _step12;
+        var _iterator14 = _createForOfIteratorHelper$1(names),
+          _step14;
         try {
-          for (_iterator12.s(); !(_step12 = _iterator12.n()).done;) {
-            var prop = _step12.value;
+          for (_iterator14.s(); !(_step14 = _iterator14.n()).done;) {
+            var prop = _step14.value;
             result[prop] = options[prop];
           }
         } catch (err) {
-          _iterator12.e(err);
+          _iterator14.e(err);
         } finally {
-          _iterator12.f();
+          _iterator14.f();
         }
         return result;
       }
@@ -10608,11 +10508,11 @@
     var _descriptors2 = _descriptors(proxy),
       isScriptable = _descriptors2.isScriptable,
       isIndexable = _descriptors2.isIndexable;
-    var _iterator13 = _createForOfIteratorHelper$1(names),
-      _step13;
+    var _iterator15 = _createForOfIteratorHelper$1(names),
+      _step15;
     try {
-      for (_iterator13.s(); !(_step13 = _iterator13.n()).done;) {
-        var prop = _step13.value;
+      for (_iterator15.s(); !(_step15 = _iterator15.n()).done;) {
+        var prop = _step15.value;
         var scriptable = isScriptable(prop);
         var indexable = isIndexable(prop);
         var value = (indexable || scriptable) && proxy[prop];
@@ -10621,13 +10521,13 @@
         }
       }
     } catch (err) {
-      _iterator13.e(err);
+      _iterator15.e(err);
     } finally {
-      _iterator13.f();
+      _iterator15.f();
     }
     return false;
   }
-  var version = "4.6.2";
+  var version = "4.6.3";
   var KNOWN_POSITIONS = ['top', 'bottom', 'left', 'right', 'chartArea'];
   function positionIsHorizontal(position, axis) {
     return position === 'top' || position === 'bottom' || KNOWN_POSITIONS.indexOf(position) === -1 && axis === 'x';
@@ -10691,7 +10591,7 @@
   }
   var Chart = /*#__PURE__*/function () {
     function Chart(item, userConfig) {
-      var _this10 = this;
+      var _this11 = this;
       _classCallCheck$1(this, Chart);
       var config = this.config = new Config(userConfig);
       var initialCanvas = getCanvas(item);
@@ -10715,11 +10615,13 @@
       this._aspectRatio = this.aspectRatio;
       this._layers = [];
       this._metasets = [];
+      this._metasetByDataset = new Map();
       this._stacks = undefined;
       this.boxes = [];
       this.currentDevicePixelRatio = undefined;
       this.chartArea = undefined;
       this._active = [];
+      this._activeSetByCode = false;
       this._lastEvent = undefined;
       this._listeners = {};
       this._responsiveListeners = undefined;
@@ -10732,7 +10634,7 @@
       this._animationsDisabled = undefined;
       this.$context = undefined;
       this._doResize = debounce(function (mode) {
-        return _this10.update(mode);
+        return _this11.update(mode);
       }, options.resizeDelay || 0);
       this._dataChanges = [];
       instances[this.id] = this;
@@ -10750,9 +10652,9 @@
     return _createClass$1(Chart, [{
       key: "aspectRatio",
       get: function get() {
-        var _this$options10 = this.options,
-          aspectRatio = _this$options10.aspectRatio,
-          maintainAspectRatio = _this$options10.maintainAspectRatio,
+        var _this$options1 = this.options,
+          aspectRatio = _this$options1.aspectRatio,
+          maintainAspectRatio = _this$options1.maintainAspectRatio,
           width = this.width,
           height = this.height,
           _aspectRatio = this._aspectRatio;
@@ -10841,7 +10743,7 @@
           size: newSize
         });
         callback(options.onResize, [this, newSize], this);
-        if (this.attached) {
+        if (this.attached && this.canvas) {
           if (mode === 'attach' || !this.chartArea) {
             this.update(mode);
           } else if (this._doResize(mode)) {
@@ -10861,7 +10763,7 @@
     }, {
       key: "buildOrUpdateScales",
       value: function buildOrUpdateScales() {
-        var _this11 = this;
+        var _this12 = this;
         var options = this.options;
         var scaleOpts = options.scales;
         var scales = this.scales;
@@ -10900,8 +10802,8 @@
             scale = new scaleClass({
               id: id,
               type: scaleType,
-              ctx: _this11.ctx,
-              chart: _this11
+              ctx: _this12.ctx,
+              chart: _this12
             });
             scales[scale.id] = scale;
           }
@@ -10913,8 +10815,8 @@
           }
         });
         each(scales, function (scale) {
-          layouts.configure(_this11, scale, scale.options);
-          layouts.addBox(_this11, scale);
+          layouts.configure(_this12, scale, scale.options);
+          layouts.addBox(_this12, scale);
         });
       }
     }, {
@@ -10937,17 +10839,16 @@
     }, {
       key: "_removeUnreferencedMetasets",
       value: function _removeUnreferencedMetasets() {
-        var _this12 = this;
+        var _this13 = this;
         var metasets = this._metasets,
           datasets = this.data.datasets;
         if (metasets.length > datasets.length) {
           delete this._stacks;
         }
+        var referenced = new Set(datasets);
         metasets.forEach(function (meta, index) {
-          if (datasets.filter(function (x) {
-            return x === meta._dataset;
-          }).length === 0) {
-            _this12._destroyDatasetMeta(index);
+          if (!referenced.has(meta._dataset)) {
+            _this13._destroyDatasetMeta(index);
           }
         });
       }
@@ -10963,7 +10864,7 @@
           var meta = this.getDatasetMeta(i);
           var type = dataset.type || this.config.type;
           if (meta.type && meta.type !== type) {
-            this._destroyDatasetMeta(i);
+            this._destroyDatasetMeta(this._metasets.indexOf(meta));
             meta = this.getDatasetMeta(i);
           }
           meta.type = type;
@@ -10994,9 +10895,9 @@
     }, {
       key: "_resetElements",
       value: function _resetElements() {
-        var _this13 = this;
+        var _this14 = this;
         each(this.data.datasets, function (dataset, datasetIndex) {
-          _this13.getDatasetMeta(datasetIndex).controller.reset();
+          _this14.getDatasetMeta(datasetIndex).controller.reset();
         }, this);
       }
     }, {
@@ -11039,11 +10940,93 @@
             controller.reset();
           });
         }
+        this._deactivateHidden();
         this._updateDatasets(mode);
         this.notifyPlugins('afterUpdate', {
           mode: mode
         });
         this._layers.sort(compare2Level('z', '_idx'));
+        this._replayActive();
+        this.render();
+      }
+    }, {
+      key: "_deactivateHidden",
+      value: function _deactivateHidden() {
+        var lastActive = this._active;
+        if (!lastActive.length) {
+          return;
+        }
+        var isShown = this._activeFilter();
+        var active = [];
+        var dropped = new Set();
+        var datasetIndex, controller;
+        var _iterator16 = _createForOfIteratorHelper$1(lastActive),
+          _step16;
+        try {
+          for (_iterator16.s(); !(_step16 = _iterator16.n()).done;) {
+            var item = _step16.value;
+            if (isShown(item)) {
+              active.push(item);
+              continue;
+            }
+            if (item.datasetIndex !== datasetIndex) {
+              datasetIndex = item.datasetIndex;
+              dropped.add(datasetIndex);
+              controller = this.data.datasets[datasetIndex] && this.getDatasetMeta(datasetIndex).controller;
+            }
+            if (controller) {
+              controller._clearHoverStyle(item.element, item.index);
+            } else {
+              item.element.active = false;
+            }
+          }
+        } catch (err) {
+          _iterator16.e(err);
+        } finally {
+          _iterator16.f();
+        }
+        if (active.length === lastActive.length) {
+          return;
+        }
+        this._active = active;
+        if (this.options.hover.mode === 'dataset') {
+          this._deactivateDatasetElements(dropped, active);
+        }
+      }
+    }, {
+      key: "_deactivateDatasetElements",
+      value: function _deactivateDatasetElements(dropped, active) {
+        var _iterator17 = _createForOfIteratorHelper$1(active),
+          _step17;
+        try {
+          for (_iterator17.s(); !(_step17 = _iterator17.n()).done;) {
+            var datasetIndex = _step17.value.datasetIndex;
+            dropped["delete"](datasetIndex);
+          }
+        } catch (err) {
+          _iterator17.e(err);
+        } finally {
+          _iterator17.f();
+        }
+        var _iterator18 = _createForOfIteratorHelper$1(dropped),
+          _step18;
+        try {
+          for (_iterator18.s(); !(_step18 = _iterator18.n()).done;) {
+            var _datasetIndex = _step18.value;
+            var meta = this.data.datasets[_datasetIndex] && this.getDatasetMeta(_datasetIndex);
+            if (meta && meta.dataset) {
+              meta.dataset.active = false;
+            }
+          }
+        } catch (err) {
+          _iterator18.e(err);
+        } finally {
+          _iterator18.f();
+        }
+      }
+    }, {
+      key: "_replayActive",
+      value: function _replayActive() {
         var _active = this._active,
           _lastEvent = this._lastEvent;
         if (_lastEvent) {
@@ -11051,14 +11034,13 @@
         } else if (_active.length) {
           this._updateHoverStyles(_active, _active, true);
         }
-        this.render();
       }
     }, {
       key: "_updateScales",
       value: function _updateScales() {
-        var _this14 = this;
+        var _this15 = this;
         each(this.scales, function (scale) {
-          layouts.removeBox(_this14, scale);
+          layouts.removeBox(_this15, scale);
         });
         this.ensureScalesHaveIDs();
         this.buildOrUpdateScales();
@@ -11079,21 +11061,21 @@
       value: function _updateHiddenIndices() {
         var _hiddenIndices = this._hiddenIndices;
         var changes = this._getUniformDataChanges() || [];
-        var _iterator14 = _createForOfIteratorHelper$1(changes),
-          _step14;
+        var _iterator19 = _createForOfIteratorHelper$1(changes),
+          _step19;
         try {
-          for (_iterator14.s(); !(_step14 = _iterator14.n()).done;) {
-            var _step14$value = _step14.value,
-              method = _step14$value.method,
-              start = _step14$value.start,
-              count = _step14$value.count;
+          for (_iterator19.s(); !(_step19 = _iterator19.n()).done;) {
+            var _step19$value = _step19.value,
+              method = _step19$value.method,
+              start = _step19$value.start,
+              count = _step19$value.count;
             var move = method === '_removeElements' ? -count : count;
             moveNumericKeys(_hiddenIndices, start, move);
           }
         } catch (err) {
-          _iterator14.e(err);
+          _iterator19.e(err);
         } finally {
-          _iterator14.f();
+          _iterator19.f();
         }
       }
     }, {
@@ -11131,7 +11113,7 @@
     }, {
       key: "_updateLayout",
       value: function _updateLayout(minPadding) {
-        var _this15 = this;
+        var _this16 = this;
         if (this.notifyPlugins('beforeLayout', {
           cancelable: true
         }) === false) {
@@ -11142,14 +11124,14 @@
         var noArea = area.width <= 0 || area.height <= 0;
         this._layers = [];
         each(this.boxes, function (box) {
-          var _this15$_layers;
+          var _this16$_layers;
           if (noArea && box.position === 'chartArea') {
             return;
           }
           if (box.configure) {
             box.configure();
           }
-          (_this15$_layers = _this15._layers).push.apply(_this15$_layers, _toConsumableArray(box._layers()));
+          (_this16$_layers = _this16._layers).push.apply(_this16$_layers, _toConsumableArray(box._layers()));
         }, this);
         this._layers.forEach(function (item, index) {
           item._idx = index;
@@ -11317,10 +11299,7 @@
       key: "getDatasetMeta",
       value: function getDatasetMeta(datasetIndex) {
         var dataset = this.data.datasets[datasetIndex];
-        var metasets = this._metasets;
-        var meta = metasets.filter(function (x) {
-          return x && x._dataset === dataset;
-        }).pop();
+        var meta = this._metasetByDataset.get(dataset);
         if (!meta) {
           meta = {
             type: null,
@@ -11336,7 +11315,8 @@
             _parsed: [],
             _sorted: false
           };
-          metasets.push(meta);
+          this._metasets.push(meta);
+          this._metasetByDataset.set(dataset, meta);
         }
         return meta;
       }
@@ -11412,8 +11392,11 @@
       key: "_destroyDatasetMeta",
       value: function _destroyDatasetMeta(datasetIndex) {
         var meta = this._metasets[datasetIndex];
-        if (meta && meta.controller) {
-          meta.controller._destroy();
+        if (meta) {
+          if (meta.controller) {
+            meta.controller._destroy();
+          }
+          this._metasetByDataset["delete"](meta._dataset);
         }
         delete this._metasets[datasetIndex];
       }
@@ -11434,6 +11417,7 @@
         var canvas = this.canvas,
           ctx = this.ctx;
         this._stop();
+        this._doResize.cancel();
         this.config.clearCache();
         if (canvas) {
           this.unbindEvents();
@@ -11464,17 +11448,17 @@
     }, {
       key: "bindUserEvents",
       value: function bindUserEvents() {
-        var _this16 = this;
+        var _this17 = this;
         var listeners = this._listeners;
         var platform = this.platform;
         var _add = function _add(type, listener) {
-          platform.addEventListener(_this16, type, listener);
+          platform.addEventListener(_this17, type, listener);
           listeners[type] = listener;
         };
         var listener = function listener(e, x, y) {
           e.offsetX = x;
           e.offsetY = y;
-          _this16._eventHandler(e);
+          _this17._eventHandler(e);
         };
         each(this.options.events, function (type) {
           return _add(type, listener);
@@ -11483,40 +11467,40 @@
     }, {
       key: "bindResponsiveEvents",
       value: function bindResponsiveEvents() {
-        var _this17 = this;
+        var _this18 = this;
         if (!this._responsiveListeners) {
           this._responsiveListeners = {};
         }
         var listeners = this._responsiveListeners;
         var platform = this.platform;
         var _add = function _add(type, listener) {
-          platform.addEventListener(_this17, type, listener);
+          platform.addEventListener(_this18, type, listener);
           listeners[type] = listener;
         };
         var _remove = function _remove(type, listener) {
           if (listeners[type]) {
-            platform.removeEventListener(_this17, type, listener);
+            platform.removeEventListener(_this18, type, listener);
             delete listeners[type];
           }
         };
         var listener = function listener(width, height) {
-          if (_this17.canvas) {
-            _this17.resize(width, height);
+          if (_this18.canvas) {
+            _this18.resize(width, height);
           }
         };
         var detached;
         var _attached = function attached() {
           _remove('attach', _attached);
-          _this17.attached = true;
-          _this17.resize();
+          _this18.attached = true;
+          _this18.resize();
           _add('resize', listener);
           _add('detach', detached);
         };
         detached = function detached() {
-          _this17.attached = false;
+          _this18.attached = false;
           _remove('resize', listener);
-          _this17._stop();
-          _this17._resize(0, 0);
+          _this18._stop();
+          _this18._resize(0, 0);
           _add('attach', _attached);
         };
         if (platform.isAttached(this.canvas)) {
@@ -11528,13 +11512,13 @@
     }, {
       key: "unbindEvents",
       value: function unbindEvents() {
-        var _this18 = this;
+        var _this19 = this;
         each(this._listeners, function (listener, type) {
-          _this18.platform.removeEventListener(_this18, type, listener);
+          _this19.platform.removeEventListener(_this19, type, listener);
         });
         this._listeners = {};
         each(this._responsiveListeners, function (listener, type) {
-          _this18.platform.removeEventListener(_this18, type, listener);
+          _this19.platform.removeEventListener(_this19, type, listener);
         });
         this._responsiveListeners = undefined;
       }
@@ -11563,12 +11547,12 @@
     }, {
       key: "setActiveElements",
       value: function setActiveElements(activeElements) {
-        var _this19 = this;
+        var _this20 = this;
         var lastActive = this._active || [];
-        var active = activeElements.map(function (_ref4) {
-          var datasetIndex = _ref4.datasetIndex,
-            index = _ref4.index;
-          var meta = _this19.getDatasetMeta(datasetIndex);
+        var active = this._filterActive(activeElements.map(function (_ref6) {
+          var datasetIndex = _ref6.datasetIndex,
+            index = _ref6.index;
+          var meta = _this20.getDatasetMeta(datasetIndex);
           if (!meta) {
             throw new Error('No dataset found at index ' + datasetIndex);
           }
@@ -11577,10 +11561,11 @@
             element: meta.data[index],
             index: index
           };
-        }).filter(function (_ref5) {
-          var element = _ref5.element;
+        }).filter(function (_ref7) {
+          var element = _ref7.element;
           return element;
-        });
+        }));
+        this._activeSetByCode = true;
         var changed = !_elementsEqual(active, lastActive);
         if (changed) {
           this._active = active;
@@ -11621,9 +11606,27 @@
         }
       }
     }, {
+      key: "_activeFilter",
+      value: function _activeFilter() {
+        var _this21 = this;
+        var datasetIndex, controller;
+        return function (item) {
+          if (item.datasetIndex !== datasetIndex) {
+            datasetIndex = item.datasetIndex;
+            controller = _this21.isDatasetVisible(datasetIndex) && _this21.getDatasetMeta(datasetIndex).controller;
+          }
+          return !!controller && !!controller._cachedMeta.data[item.index] && controller._isDataVisible(item.index);
+        };
+      }
+    }, {
+      key: "_filterActive",
+      value: function _filterActive(items) {
+        return items.length ? items.filter(this._activeFilter()) : items;
+      }
+    }, {
       key: "_eventHandler",
       value: function _eventHandler(e, replay) {
-        var _this20 = this;
+        var _this22 = this;
         var args = {
           event: e,
           replay: replay,
@@ -11631,7 +11634,7 @@
           inChartArea: this.isPointInArea(e)
         };
         var eventFilter = function eventFilter(plugin) {
-          return (plugin.options.events || _this20.options.events).includes(e["native"].type);
+          return (plugin.options.events || _this22.options.events).includes(e["native"].type);
         };
         if (this.notifyPlugins('beforeEvent', args, eventFilter) === false) {
           return;
@@ -11651,8 +11654,9 @@
           lastActive = _this$_active === void 0 ? [] : _this$_active,
           options = this.options;
         var useFinalPosition = replay;
-        var active = this._getActiveElements(e, lastActive, inChartArea, useFinalPosition);
-        var isClick = _isClickEvent(e);
+        var active = this._filterActive(this._getActiveElements(e, lastActive, inChartArea, useFinalPosition));
+        var previous = lastActive;
+        var isClick = _isClickEvent(e, options.events);
         var lastEvent = determineLastEvent(e, this._lastEvent, inChartArea, isClick);
         if (inChartArea) {
           this._lastEvent = null;
@@ -11660,11 +11664,16 @@
           if (isClick) {
             callback(options.onClick, [e, active, this], this);
           }
+          active = this._filterActive(active);
+          previous = this._active;
         }
-        var changed = !_elementsEqual(active, lastActive);
+        var changed = !_elementsEqual(active, previous);
         if (changed || replay) {
           this._active = active;
-          this._updateHoverStyles(active, lastActive, replay);
+          this._updateHoverStyles(active, previous, replay);
+        }
+        if (_pointerOwnsActive(inChartArea, replay, changed)) {
+          this._activeSetByCode = false;
         }
         this._lastEvent = lastEvent;
         return changed;
@@ -11676,7 +11685,7 @@
           return [];
         }
         if (!inChartArea) {
-          return lastActive;
+          return this._activeSetByCode ? lastActive : [];
         }
         var hoverOptions = this.options.hover;
         return this.getElementsAtEventForMode(e, hoverOptions.mode, hoverOptions, useFinalPosition);
@@ -11748,8 +11757,6 @@
       outerRadius = element.outerRadius,
       innerRadius = element.innerRadius;
     var angleMargin = pixelMargin / outerRadius;
-    // Draw an inner border by clipping the arc and drawing a double-width border
-    // Enlarge the clipping arc by 0.33 pixels to eliminate glitches between borders
     ctx.beginPath();
     ctx.arc(x, y, outerRadius, startAngle - angleMargin, endAngle + angleMargin);
     if (innerRadius > pixelMargin) {
@@ -11764,20 +11771,10 @@
   function toRadiusCorners(value) {
     return _readValueToProps(value, ['outerStart', 'outerEnd', 'innerStart', 'innerEnd']);
   }
-  /**
-   * Parse border radius from the provided options
-   */
   function parseBorderRadius$1(arc, innerRadius, outerRadius, angleDelta) {
     var o = toRadiusCorners(arc.options.borderRadius);
     var halfThickness = (outerRadius - innerRadius) / 2;
     var innerLimit = Math.min(halfThickness, angleDelta * innerRadius / 2);
-    // Outer limits are complicated. We want to compute the available angular distance at
-    // a radius of outerRadius - borderRadius because for small angular distances, this term limits.
-    // We compute at r = outerRadius - borderRadius because this circle defines the center of the border corners.
-    //
-    // If the borderRadius is large, that value can become negative.
-    // This causes the outer borders to lose their radius entirely, which is rather unexpected. To solve that, if borderRadius > outerRadius
-    // we know that the thickness term will dominate and compute the limits at that point
     var computeOuterLimit = function computeOuterLimit(val) {
       var outerArcLimit = (outerRadius - Math.min(halfThickness, val)) * angleDelta / 2;
       return _limitValue(val, 0, Math.min(halfThickness, outerArcLimit));
@@ -11789,9 +11786,6 @@
       innerEnd: _limitValue(o.innerEnd, 0, innerLimit)
     };
   }
-  /**
-   * Convert (r, 𝜃) to (x, y)
-   */
   function rThetaToXY(r, theta, x, y) {
     return {
       x: x + r * Math.cos(theta),
@@ -11809,26 +11803,11 @@
     ctx.beginPath();
     ctx.arc(x, y, outerRadius, start, start + TAU);
     if (innerRadius > 0) {
-      // Start the inner contour as a separate subpath to avoid a seam connector.
       ctx.moveTo(x + Math.cos(start) * innerRadius, y + Math.sin(start) * innerRadius);
       ctx.arc(x, y, innerRadius, start + TAU, start, true);
     }
     ctx.closePath();
   }
-  /**
-   * Path the arc, respecting border radius by separating into left and right halves.
-   *
-   *   Start      End
-   *
-   *    1--->a--->2    Outer
-   *   /           \
-   *   8           3
-   *   |           |
-   *   |           |
-   *   7           4
-   *   \           /
-   *    6<---b<---5    Inner
-   */
   function pathArc(ctx, element, offset, spacing, end, circular) {
     var x = element.x,
       y = element.y,
@@ -11849,9 +11828,6 @@
     var beta = outerRadius > 0 ? Math.max(0.001, alpha * outerRadius - offset / PI) / outerRadius : 0.001;
     var angleOffset = (alpha - beta) / 2;
     if (spacing) {
-      // When spacing is present, it is the same for all items
-      // So we adjust the start and end angle of the arc such that
-      // the distance is the same as it would be without the spacing
       var noSpacingInnerRadius = innerR > 0 ? innerR - spacing : 0;
       var noSpacingOuterRadius = outerRadius > 0 ? outerRadius - spacing : 0;
       var avgNoSpacingRadius = (noSpacingInnerRadius + noSpacingOuterRadius) / 2;
@@ -11860,18 +11836,14 @@
         return (alpha - adjustedAngle) / 2;
       }();
       var angularOffset = avgNoSpacingRadius > 0 ? Math.asin(Math.min(1, spacing / avgNoSpacingRadius)) : 0;
-      // Keep spacing trims below half the available span after base offset trimming.
       var maxOffset = Math.max(0, beta / 2 - 0.001);
       var maxOffsetSin = Math.sin(maxOffset);
       if (spacingMode === 'parallel') {
         if (innerRadius === 0 && maxOffsetSin > 0) {
-          // A root radius of zero cannot realize a non-zero parallel separator width.
-          // Raise the root just enough for the available angular span.
           var minInnerRadius = spacing / maxOffsetSin;
           var maxInnerRadius = Math.max(0, outerRadius - 0.001);
           innerRadius = Math.min(minInnerRadius, maxInnerRadius);
         }
-        // Use one bounded spacing value for both radii so large spacing keeps stable geometry.
         var maxParallelSpacing = Math.min(outerRadius > 0 ? outerRadius * maxOffsetSin : Number.POSITIVE_INFINITY, innerRadius > 0 ? innerRadius * maxOffsetSin : Number.POSITIVE_INFINITY);
         var parallelSpacing = Math.min(spacing, maxParallelSpacing);
         outerSpacingOffset = outerRadius > 0 ? Math.asin(Math.min(1, parallelSpacing / outerRadius)) : Math.min(maxOffset, angularOffset);
@@ -11904,36 +11876,28 @@
     var innerEndAdjustedAngle = innerEndAngle - innerEnd / innerEndAdjustedRadius;
     ctx.beginPath();
     if (circular) {
-      // The first arc segments from point 1 to point a to point 2
       var outerMidAdjustedAngle = (outerStartAdjustedAngle + outerEndAdjustedAngle) / 2;
       ctx.arc(x, y, outerRadius, outerStartAdjustedAngle, outerMidAdjustedAngle);
       ctx.arc(x, y, outerRadius, outerMidAdjustedAngle, outerEndAdjustedAngle);
-      // The corner segment from point 2 to point 3
       if (outerEnd > 0) {
         var pCenter = rThetaToXY(outerEndAdjustedRadius, outerEndAdjustedAngle, x, y);
         ctx.arc(pCenter.x, pCenter.y, outerEnd, outerEndAdjustedAngle, outerEndAngle + HALF_PI);
       }
-      // The line from point 3 to point 4
       var p4 = rThetaToXY(innerEndAdjustedRadius, innerEndAngle, x, y);
       ctx.lineTo(p4.x, p4.y);
-      // The corner segment from point 4 to point 5
       if (innerEnd > 0) {
         var _pCenter = rThetaToXY(innerEndAdjustedRadius, innerEndAdjustedAngle, x, y);
         ctx.arc(_pCenter.x, _pCenter.y, innerEnd, innerEndAngle + HALF_PI, innerEndAdjustedAngle + Math.PI);
       }
-      // The inner arc from point 5 to point b to point 6
       var innerMidAdjustedAngle = (innerEndAngle - innerEnd / innerRadius + (innerStartAngle + innerStart / innerRadius)) / 2;
       ctx.arc(x, y, innerRadius, innerEndAngle - innerEnd / innerRadius, innerMidAdjustedAngle, true);
       ctx.arc(x, y, innerRadius, innerMidAdjustedAngle, innerStartAngle + innerStart / innerRadius, true);
-      // The corner segment from point 6 to point 7
       if (innerStart > 0) {
         var _pCenter2 = rThetaToXY(innerStartAdjustedRadius, innerStartAdjustedAngle, x, y);
         ctx.arc(_pCenter2.x, _pCenter2.y, innerStart, innerStartAdjustedAngle + Math.PI, innerStartAngle - HALF_PI);
       }
-      // The line from point 7 to point 8
       var p8 = rThetaToXY(outerStartAdjustedRadius, outerStartAngle, x, y);
       ctx.lineTo(p8.x, p8.y);
-      // The corner segment from point 8 to point 1
       if (outerStart > 0) {
         var _pCenter3 = rThetaToXY(outerStartAdjustedRadius, outerStartAdjustedAngle, x, y);
         ctx.arc(_pCenter3.x, _pCenter3.y, outerStart, outerStartAngle - HALF_PI, outerStartAdjustedAngle);
@@ -12015,30 +11979,30 @@
   }
   var ArcElement = /*#__PURE__*/function (_Element3) {
     function ArcElement(cfg) {
-      var _this21;
+      var _this23;
       _classCallCheck$1(this, ArcElement);
-      _this21 = _callSuper(this, ArcElement);
-      _defineProperty$1(_this21, "circumference", void 0);
-      _defineProperty$1(_this21, "endAngle", void 0);
-      _defineProperty$1(_this21, "fullCircles", void 0);
-      _defineProperty$1(_this21, "innerRadius", void 0);
-      _defineProperty$1(_this21, "outerRadius", void 0);
-      _defineProperty$1(_this21, "pixelMargin", void 0);
-      _defineProperty$1(_this21, "startAngle", void 0);
-      _defineProperty$1(_this21, "circular", void 0);
-      _this21.options = undefined;
-      _this21.circumference = undefined;
-      _this21.startAngle = undefined;
-      _this21.endAngle = undefined;
-      _this21.innerRadius = undefined;
-      _this21.outerRadius = undefined;
-      _this21.pixelMargin = 0;
-      _this21.fullCircles = 0;
-      _this21.circular = false;
+      _this23 = _callSuper(this, ArcElement);
+      _defineProperty$1(_this23, "circumference", void 0);
+      _defineProperty$1(_this23, "endAngle", void 0);
+      _defineProperty$1(_this23, "fullCircles", void 0);
+      _defineProperty$1(_this23, "innerRadius", void 0);
+      _defineProperty$1(_this23, "outerRadius", void 0);
+      _defineProperty$1(_this23, "pixelMargin", void 0);
+      _defineProperty$1(_this23, "startAngle", void 0);
+      _defineProperty$1(_this23, "circular", void 0);
+      _this23.options = undefined;
+      _this23.circumference = undefined;
+      _this23.startAngle = undefined;
+      _this23.endAngle = undefined;
+      _this23.innerRadius = undefined;
+      _this23.outerRadius = undefined;
+      _this23.pixelMargin = 0;
+      _this23.fullCircles = 0;
+      _this23.circular = false;
       if (cfg) {
-        Object.assign(_this21, cfg);
+        Object.assign(_this23, cfg);
       }
-      return _this21;
+      return _this23;
     }
     _inherits$1(ArcElement, _Element3);
     return _createClass$1(ArcElement, [{
@@ -12074,9 +12038,9 @@
           endAngle = _this$getProps3.endAngle,
           innerRadius = _this$getProps3.innerRadius,
           outerRadius = _this$getProps3.outerRadius;
-        var _this$options11 = this.options,
-          offset = _this$options11.offset,
-          spacing = _this$options11.spacing;
+        var _this$options10 = this.options,
+          offset = _this$options10.offset,
+          spacing = _this$options10.spacing;
         var halfAngle = (startAngle + endAngle) / 2;
         var halfRadius = (innerRadius + outerRadius + spacing + offset) / 2;
         return {
@@ -12137,7 +12101,7 @@
   _defineProperty$1(ArcElement, "descriptors", {
     _scriptable: true,
     _indexable: function _indexable(name) {
-      return name !== 'borderDash';
+      return !name.startsWith('borderDash');
     }
   });
   function setStyle(ctx, options) {
@@ -12149,7 +12113,7 @@
     ctx.lineWidth = valueOrDefault(style.borderWidth, options.borderWidth);
     ctx.strokeStyle = valueOrDefault(style.borderColor, options.borderColor);
   }
-  function lineTo(ctx, previous, target) {
+  function lineTo(ctx, _previous, target) {
     ctx.lineTo(target.x, target.y);
   }
   function getLineMethod(options) {
@@ -12189,10 +12153,10 @@
       loop = _pathVars.loop,
       ilen = _pathVars.ilen;
     var lineMethod = getLineMethod(options);
-    var _ref6 = params || {},
-      _ref6$move = _ref6.move,
-      move = _ref6$move === void 0 ? true : _ref6$move,
-      reverse = _ref6.reverse;
+    var _ref8 = params || {},
+      _ref8$move = _ref8.move,
+      move = _ref8$move === void 0 ? true : _ref8$move,
+      reverse = _ref8.reverse;
     var i, point, prev;
     for (i = 0; i <= ilen; ++i) {
       point = points[(start + (reverse ? ilen - i : i)) % count];
@@ -12218,29 +12182,19 @@
       count = _pathVars2.count,
       start = _pathVars2.start,
       ilen = _pathVars2.ilen;
-    var _ref7 = params || {},
-      _ref7$move = _ref7.move,
-      move = _ref7$move === void 0 ? true : _ref7$move,
-      reverse = _ref7.reverse;
+    var _ref9 = params || {},
+      _ref9$move = _ref9.move,
+      move = _ref9$move === void 0 ? true : _ref9$move,
+      reverse = _ref9.reverse;
     var avgX = 0;
     var countX = 0;
     var i, point, prevX, minY, maxY, lastY;
-    var pointIndex = function pointIndex(index) {
-      return (start + (reverse ? ilen - index : index)) % count;
-    };
-    var drawX = function drawX() {
-      if (minY !== maxY) {
-        ctx.lineTo(avgX, maxY);
-        ctx.lineTo(avgX, minY);
-        ctx.lineTo(avgX, lastY);
-      }
-    };
     if (move) {
-      point = points[pointIndex(0)];
+      point = points[(start + (reverse ? ilen : 0)) % count];
       ctx.moveTo(point.x, point.y);
     }
     for (i = 0; i <= ilen; ++i) {
-      point = points[pointIndex(i)];
+      point = points[(start + (reverse ? ilen - i : i)) % count];
       if (point.skip) {
         continue;
       }
@@ -12255,7 +12209,7 @@
         }
         avgX = (countX * avgX + x) / ++countX;
       } else {
-        drawX();
+        drawGroup(ctx, avgX, minY, maxY, lastY);
         ctx.lineTo(x, y);
         prevX = truncX;
         countX = 0;
@@ -12263,7 +12217,15 @@
       }
       lastY = y;
     }
-    drawX();
+    drawGroup(ctx, avgX, minY, maxY, lastY);
+    return undefined;
+  }
+  function drawGroup(ctx, avgX, minY, maxY, lastY) {
+    if (minY !== maxY) {
+      ctx.lineTo(avgX, maxY);
+      ctx.lineTo(avgX, minY);
+      ctx.lineTo(avgX, lastY);
+    }
   }
   function _getSegmentMethod(line) {
     var opts = line.options;
@@ -12295,11 +12257,11 @@
     var segments = line.segments,
       options = line.options;
     var segmentMethod = _getSegmentMethod(line);
-    var _iterator15 = _createForOfIteratorHelper$1(segments),
-      _step15;
+    var _iterator20 = _createForOfIteratorHelper$1(segments),
+      _step20;
     try {
-      for (_iterator15.s(); !(_step15 = _iterator15.n()).done;) {
-        var segment = _step15.value;
+      for (_iterator20.s(); !(_step20 = _iterator20.n()).done;) {
+        var segment = _step20.value;
         setStyle(ctx, options, segment.style);
         ctx.beginPath();
         if (segmentMethod(ctx, line, segment, {
@@ -12311,9 +12273,9 @@
         ctx.stroke();
       }
     } catch (err) {
-      _iterator15.e(err);
+      _iterator20.e(err);
     } finally {
-      _iterator15.f();
+      _iterator20.f();
     }
   }
   var usePath2D = typeof Path2D === 'function';
@@ -12326,24 +12288,24 @@
   }
   var LineElement = /*#__PURE__*/function (_Element4) {
     function LineElement(cfg) {
-      var _this22;
+      var _this24;
       _classCallCheck$1(this, LineElement);
-      _this22 = _callSuper(this, LineElement);
-      _this22.animated = true;
-      _this22.options = undefined;
-      _this22._chart = undefined;
-      _this22._loop = undefined;
-      _this22._fullLoop = undefined;
-      _this22._path = undefined;
-      _this22._points = undefined;
-      _this22._segments = undefined;
-      _this22._decimated = false;
-      _this22._pointsUpdated = false;
-      _this22._datasetIndex = undefined;
+      _this24 = _callSuper(this, LineElement);
+      _this24.animated = true;
+      _this24.options = undefined;
+      _this24._chart = undefined;
+      _this24._loop = undefined;
+      _this24._fullLoop = undefined;
+      _this24._path = undefined;
+      _this24._points = undefined;
+      _this24._segments = undefined;
+      _this24._decimated = false;
+      _this24._pointsUpdated = false;
+      _this24._datasetIndex = undefined;
       if (cfg) {
-        Object.assign(_this22, cfg);
+        Object.assign(_this24, cfg);
       }
-      return _this22;
+      return _this24;
     }
     _inherits$1(LineElement, _Element4);
     return _createClass$1(LineElement, [{
@@ -12399,7 +12361,7 @@
           end: value
         });
         if (!segments.length) {
-          return;
+          return undefined;
         }
         var result = [];
         var _interpolate = _getInterpolationMethod(options);
@@ -12435,26 +12397,26 @@
         var loop = this._loop;
         start = start || 0;
         count = count || this.points.length - start;
-        var _iterator16 = _createForOfIteratorHelper$1(segments),
-          _step16;
+        var _iterator21 = _createForOfIteratorHelper$1(segments),
+          _step21;
         try {
-          for (_iterator16.s(); !(_step16 = _iterator16.n()).done;) {
-            var segment = _step16.value;
+          for (_iterator21.s(); !(_step21 = _iterator21.n()).done;) {
+            var segment = _step21.value;
             loop &= segmentMethod(ctx, this, segment, {
               start: start,
               end: start + count - 1
             });
           }
         } catch (err) {
-          _iterator16.e(err);
+          _iterator21.e(err);
         } finally {
-          _iterator16.f();
+          _iterator21.f();
         }
         return !!loop;
       }
     }, {
       key: "draw",
-      value: function draw(ctx, chartArea, start, count) {
+      value: function draw(ctx, _chartArea, start, count) {
         var options = this.options || {};
         var points = this.points || [];
         if (points.length && options.borderWidth) {
@@ -12501,20 +12463,20 @@
   }
   var PointElement = /*#__PURE__*/function (_Element5) {
     function PointElement(cfg) {
-      var _this23;
+      var _this25;
       _classCallCheck$1(this, PointElement);
-      _this23 = _callSuper(this, PointElement);
-      _defineProperty$1(_this23, "parsed", void 0);
-      _defineProperty$1(_this23, "skip", void 0);
-      _defineProperty$1(_this23, "stop", void 0);
-      _this23.options = undefined;
-      _this23.parsed = undefined;
-      _this23.skip = undefined;
-      _this23.stop = undefined;
+      _this25 = _callSuper(this, PointElement);
+      _defineProperty$1(_this25, "parsed", void 0);
+      _defineProperty$1(_this25, "skip", void 0);
+      _defineProperty$1(_this25, "stop", void 0);
+      _this25.options = undefined;
+      _this25.parsed = undefined;
+      _this25.skip = undefined;
+      _this25.stop = undefined;
       if (cfg) {
-        Object.assign(_this23, cfg);
+        Object.assign(_this25, cfg);
       }
-      return _this23;
+      return _this25;
     }
     _inherits$1(PointElement, _Element5);
     return _createClass$1(PointElement, [{
@@ -12572,15 +12534,11 @@
       key: "getRange",
       value: function getRange() {
         var options = this.options || {};
-        // @ts-expect-error Fallbacks should never be hit in practice
         return options.radius + options.hitRadius;
       }
     }]);
   }(Element);
   _defineProperty$1(PointElement, "id", 'point');
-  /**
-  * @type {any}
-  */
   _defineProperty$1(PointElement, "defaults", {
     borderWidth: 1,
     hitRadius: 1,
@@ -12590,9 +12548,6 @@
     radius: 3,
     rotation: 0
   });
-  /**
-  * @type {any}
-  */
   _defineProperty$1(PointElement, "defaultRoutes", {
     backgroundColor: 'backgroundColor',
     borderColor: 'borderColor'
@@ -12711,28 +12666,28 @@
   }
   var BarElement = /*#__PURE__*/function (_Element6) {
     function BarElement(cfg) {
-      var _this24;
+      var _this26;
       _classCallCheck$1(this, BarElement);
-      _this24 = _callSuper(this, BarElement);
-      _this24.options = undefined;
-      _this24.horizontal = undefined;
-      _this24.base = undefined;
-      _this24.width = undefined;
-      _this24.height = undefined;
-      _this24.inflateAmount = undefined;
+      _this26 = _callSuper(this, BarElement);
+      _this26.options = undefined;
+      _this26.horizontal = undefined;
+      _this26.base = undefined;
+      _this26.width = undefined;
+      _this26.height = undefined;
+      _this26.inflateAmount = undefined;
       if (cfg) {
-        Object.assign(_this24, cfg);
+        Object.assign(_this26, cfg);
       }
-      return _this24;
+      return _this26;
     }
     _inherits$1(BarElement, _Element6);
     return _createClass$1(BarElement, [{
       key: "draw",
       value: function draw(ctx) {
         var inflateAmount = this.inflateAmount,
-          _this$options12 = this.options,
-          borderColor = _this$options12.borderColor,
-          backgroundColor = _this$options12.backgroundColor;
+          _this$options11 = this.options,
+          borderColor = _this$options11.borderColor,
+          backgroundColor = _this$options11.backgroundColor;
         var _boundingRects = boundingRects(this),
           inner = _boundingRects.inner,
           outer = _boundingRects.outer;
@@ -12781,6 +12736,25 @@
         };
       }
     }, {
+      key: "_getAreaCenter",
+      value: function _getAreaCenter(area, useFinalPosition) {
+        if (this.getCenterPoint !== BarElement.prototype.getCenterPoint) {
+          return undefined;
+        }
+        var bounds = getBarBounds(this, useFinalPosition);
+        var left = Math.max(bounds.left, area.left);
+        var right = Math.min(bounds.right, area.right);
+        var top = Math.max(bounds.top, area.top);
+        var bottom = Math.min(bounds.bottom, area.bottom);
+        if (!(left <= right && top <= bottom)) {
+          return null;
+        }
+        return {
+          x: (left + right) / 2,
+          y: (top + bottom) / 2
+        };
+      }
+    }, {
       key: "getRange",
       value: function getRange(axis) {
         return axis === 'x' ? this.width / 2 : this.height / 2;
@@ -12806,9 +12780,7 @@
     LineElement: LineElement,
     PointElement: PointElement
   });
-  var BORDER_COLORS = ['rgb(54, 162, 235)', 'rgb(255, 99, 132)', 'rgb(255, 159, 64)', 'rgb(255, 205, 86)', 'rgb(75, 192, 192)', 'rgb(153, 102, 255)', 'rgb(201, 203, 207)' // grey
-  ];
-  // Border colors with 50% transparency
+  var BORDER_COLORS = ['rgb(54, 162, 235)', 'rgb(255, 99, 132)', 'rgb(255, 159, 64)', 'rgb(255, 205, 86)', 'rgb(75, 192, 192)', 'rgb(153, 102, 255)', 'rgb(201, 203, 207)'];
   var BACKGROUND_COLORS = /* #__PURE__ */BORDER_COLORS.map(function (color) {
     return color.replace('rgb(', 'rgba(').replace(')', ', 0.5)');
   });
@@ -12982,7 +12954,7 @@
     return decimated;
   }
   function cleanDecimatedDataset(dataset) {
-    if (dataset._decimated) {
+    if (dataset._decimated && !Object.isSealed(dataset)) {
       var data = dataset._data;
       delete dataset._decimated;
       delete dataset._data;
@@ -13039,6 +13011,9 @@
           indexAxis = dataset.indexAxis;
         var meta = chart.getDatasetMeta(datasetIndex);
         var data = _data || dataset.data;
+        if (!Object.isExtensible(dataset)) {
+          return;
+        }
         if (resolve([indexAxis, chart.options.indexAxis]) === 'y') {
           return;
         }
@@ -13088,7 +13063,7 @@
         dataset._decimated = decimated;
       });
     },
-    destroy: function destroy(chart) {
+    stop: function stop(chart) {
       cleanDecimatedData(chart);
     }
   };
@@ -13097,11 +13072,11 @@
     var points = line.points;
     var tpoints = target.points;
     var parts = [];
-    var _iterator17 = _createForOfIteratorHelper$1(segments),
-      _step17;
+    var _iterator22 = _createForOfIteratorHelper$1(segments),
+      _step22;
     try {
-      for (_iterator17.s(); !(_step17 = _iterator17.n()).done;) {
-        var segment = _step17.value;
+      for (_iterator22.s(); !(_step22 = _iterator22.n()).done;) {
+        var segment = _step22.value;
         var start = segment.start,
           end = segment.end;
         end = _findSegmentEnd(start, end, points);
@@ -13116,18 +13091,18 @@
           continue;
         }
         var targetSegments = _boundSegments(target, bounds);
-        var _iterator18 = _createForOfIteratorHelper$1(targetSegments),
-          _step18;
+        var _iterator23 = _createForOfIteratorHelper$1(targetSegments),
+          _step23;
         try {
-          for (_iterator18.s(); !(_step18 = _iterator18.n()).done;) {
-            var tgt = _step18.value;
+          for (_iterator23.s(); !(_step23 = _iterator23.n()).done;) {
+            var tgt = _step23.value;
             var subBounds = _getBounds(property, tpoints[tgt.start], tpoints[tgt.end], tgt.loop);
             var fillSources = _boundSegment(segment, points, subBounds);
-            var _iterator19 = _createForOfIteratorHelper$1(fillSources),
-              _step19;
+            var _iterator24 = _createForOfIteratorHelper$1(fillSources),
+              _step24;
             try {
-              for (_iterator19.s(); !(_step19 = _iterator19.n()).done;) {
-                var fillSource = _step19.value;
+              for (_iterator24.s(); !(_step24 = _iterator24.n()).done;) {
+                var fillSource = _step24.value;
                 parts.push({
                   source: fillSource,
                   target: tgt,
@@ -13136,21 +13111,21 @@
                 });
               }
             } catch (err) {
-              _iterator19.e(err);
+              _iterator24.e(err);
             } finally {
-              _iterator19.f();
+              _iterator24.f();
             }
           }
         } catch (err) {
-          _iterator18.e(err);
+          _iterator23.e(err);
         } finally {
-          _iterator18.f();
+          _iterator23.f();
         }
       }
     } catch (err) {
-      _iterator17.e(err);
+      _iterator22.e(err);
     } finally {
-      _iterator17.f();
+      _iterator22.f();
     }
     return parts;
   }
@@ -13171,16 +13146,16 @@
     };
   }
   function _pointsFromSegments(boundary, line) {
-    var _ref8 = boundary || {},
-      _ref8$x = _ref8.x,
-      x = _ref8$x === void 0 ? null : _ref8$x,
-      _ref8$y = _ref8.y,
-      y = _ref8$y === void 0 ? null : _ref8$y;
+    var _ref0 = boundary || {},
+      _ref0$x = _ref0.x,
+      x = _ref0$x === void 0 ? null : _ref0$x,
+      _ref0$y = _ref0.y,
+      y = _ref0$y === void 0 ? null : _ref0$y;
     var linePoints = line.points;
     var points = [];
-    line.segments.forEach(function (_ref9) {
-      var start = _ref9.start,
-        end = _ref9.end;
+    line.segments.forEach(function (_ref1) {
+      var start = _ref1.start,
+        end = _ref1.end;
       end = _findSegmentEnd(start, end, linePoints);
       var first = linePoints[start];
       var last = linePoints[end];
@@ -13473,7 +13448,7 @@
   }
   function computeBoundary(source) {
     var scale = source.scale || {};
-    if (scale.getPointPositionForValue) {
+    if (_isRadialScale(scale)) {
       return computeCircularBoundary(source);
     }
     return computeLinearBoundary(source);
@@ -13523,11 +13498,11 @@
     var lineOpts = line.options;
     var fillOption = lineOpts.fill;
     var color = lineOpts.backgroundColor;
-    var _ref0 = fillOption || {},
-      _ref0$above = _ref0.above,
-      above = _ref0$above === void 0 ? color : _ref0$above,
-      _ref0$below = _ref0.below,
-      below = _ref0$below === void 0 ? color : _ref0$below;
+    var _ref10 = fillOption || {},
+      _ref10$above = _ref10.above,
+      above = _ref10$above === void 0 ? color : _ref10$above,
+      _ref10$below = _ref10.below,
+      below = _ref10$below === void 0 ? color : _ref10$below;
     var meta = chart.getDatasetMeta(index);
     var clip = getDatasetClipArea(chart, meta);
     if (target && line.points.length) {
@@ -13546,7 +13521,7 @@
     }
   }
   function clipToIndexBounds(area, iScale) {
-    if (!iScale || iScale.getPointPositionForValue) {
+    if (!iScale || _isRadialScale(iScale)) {
       return area;
     }
     var p1 = iScale.getPixelForValue(iScale.min);
@@ -13618,11 +13593,11 @@
     var first = true;
     var lineLoop = false;
     ctx.beginPath();
-    var _iterator20 = _createForOfIteratorHelper$1(segments),
-      _step20;
+    var _iterator25 = _createForOfIteratorHelper$1(segments),
+      _step25;
     try {
-      for (_iterator20.s(); !(_step20 = _iterator20.n()).done;) {
-        var segment = _step20.value;
+      for (_iterator25.s(); !(_step25 = _iterator25.n()).done;) {
+        var segment = _step25.value;
         var start = segment.start,
           end = segment.end;
         var firstPoint = points[start];
@@ -13644,9 +13619,9 @@
         }
       }
     } catch (err) {
-      _iterator20.e(err);
+      _iterator25.e(err);
     } finally {
-      _iterator20.f();
+      _iterator25.f();
     }
     ctx.lineTo(target.first().x, clipY);
     ctx.closePath();
@@ -13658,11 +13633,11 @@
     var first = true;
     var lineLoop = false;
     ctx.beginPath();
-    var _iterator21 = _createForOfIteratorHelper$1(segments),
-      _step21;
+    var _iterator26 = _createForOfIteratorHelper$1(segments),
+      _step26;
     try {
-      for (_iterator21.s(); !(_step21 = _iterator21.n()).done;) {
-        var segment = _step21.value;
+      for (_iterator26.s(); !(_step26 = _iterator26.n()).done;) {
+        var segment = _step26.value;
         var start = segment.start,
           end = segment.end;
         var firstPoint = points[start];
@@ -13684,9 +13659,9 @@
         }
       }
     } catch (err) {
-      _iterator21.e(err);
+      _iterator26.e(err);
     } finally {
-      _iterator21.f();
+      _iterator26.f();
     }
     ctx.lineTo(clipX, target.first().y);
     ctx.closePath();
@@ -13700,15 +13675,15 @@
       scale = cfg.scale,
       clip = cfg.clip;
     var segments = _segments(line, target, property);
-    var _iterator22 = _createForOfIteratorHelper$1(segments),
-      _step22;
+    var _iterator27 = _createForOfIteratorHelper$1(segments),
+      _step27;
     try {
-      for (_iterator22.s(); !(_step22 = _iterator22.n()).done;) {
-        var _step22$value = _step22.value,
-          src = _step22$value.source,
-          tgt = _step22$value.target,
-          start = _step22$value.start,
-          end = _step22$value.end;
+      for (_iterator27.s(); !(_step27 = _iterator27.n()).done;) {
+        var _step27$value = _step27.value,
+          src = _step27$value.source,
+          tgt = _step27$value.target,
+          start = _step27$value.start,
+          end = _step27$value.end;
         var _src$style = src.style,
           _src$style2 = _src$style === void 0 ? {} : _src$style,
           _src$style2$backgroun = _src$style2.backgroundColor,
@@ -13740,17 +13715,17 @@
         ctx.restore();
       }
     } catch (err) {
-      _iterator22.e(err);
+      _iterator27.e(err);
     } finally {
-      _iterator22.f();
+      _iterator27.f();
     }
   }
   function clipBounds(ctx, scale, clip, bounds) {
     var chartArea = scale.chart.chartArea;
-    var _ref1 = bounds || {},
-      property = _ref1.property,
-      start = _ref1.start,
-      end = _ref1.end;
+    var _ref11 = bounds || {},
+      property = _ref11.property,
+      start = _ref11.start,
+      end = _ref11.end;
     if (property === 'x' || property === 'y') {
       var left, top, right, bottom;
       if (property === 'x') {
@@ -13870,34 +13845,106 @@
   var itemsEqual = function itemsEqual(a, b) {
     return a !== null && b !== null && a.datasetIndex === b.datasetIndex && a.index === b.index;
   };
+  function getAlignedHitBox(x, textWidth, boxWidth, fontSize, textAlign, right) {
+    var textX = _textX(textAlign, x + boxWidth + fontSize / 2, right, false);
+    var textLeft = textX - (textAlign === 'center' ? textWidth / 2 : textAlign === 'right' ? textWidth : 0);
+    var left = Math.min(x, textLeft);
+    return {
+      left: left,
+      width: Math.max(x + boxWidth, textLeft + textWidth) - left
+    };
+  }
+  function applyItemTextAlign(item, labelAlign) {
+    if (!item) {
+      return labelAlign;
+    }
+    return item.textAlign || (item.textAlign = labelAlign);
+  }
+  function placeItem(_ref12, hitbox, textAlign, x, right) {
+    var _ref12$layout = _ref12.layout,
+      font = _ref12$layout.font,
+      boxWidth = _ref12$layout.boxWidth,
+      boxHeight = _ref12$layout.boxHeight,
+      itemHeight = _ref12$layout.itemHeight,
+      usePointStyle = _ref12$layout.usePointStyle,
+      rtlHelper = _ref12.rtlHelper,
+      rtl = _ref12.rtl;
+    var halfFontSize = font.size / 2;
+    var y = hitbox.top;
+    var realX = rtlHelper.x(x);
+    var symbol = hitbox._symbol;
+    var text = hitbox._text;
+    if (usePointStyle) {
+      symbol.x = rtlHelper.xPlus(realX, boxWidth / 2);
+      symbol.y = y + halfFontSize;
+    } else {
+      symbol.x = rtlHelper.leftForLtr(realX, boxWidth);
+      symbol.y = y + Math.max((font.size - boxHeight) / 2, 0);
+    }
+    text.align = rtlHelper.textAlign(textAlign);
+    text.x = rtlHelper.x(_textX(text.align, x + boxWidth + halfFontSize, right, rtl));
+    text.y = y + itemHeight / 2;
+  }
+  function coverAlignedText(_ref13, hitbox, textAlign, x, right) {
+    var _ref13$layout = _ref13.layout,
+      font = _ref13$layout.font,
+      boxWidth = _ref13$layout.boxWidth,
+      rtlHelper = _ref13.rtlHelper;
+    var aligned = getAlignedHitBox(x, hitbox._text.width, boxWidth, font.size, textAlign, right);
+    hitbox.width = aligned.width;
+    hitbox.left = rtlHelper.leftForLtr(rtlHelper.x(aligned.left), hitbox.width);
+  }
   var Legend = /*#__PURE__*/function (_Element7) {
     function Legend(config) {
-      var _this25;
+      var _this27;
       _classCallCheck$1(this, Legend);
-      _this25 = _callSuper(this, Legend);
-      _this25._added = false;
-      _this25.legendHitBoxes = [];
-      _this25._hoveredItem = null;
-      _this25.doughnutMode = false;
-      _this25.chart = config.chart;
-      _this25.options = config.options;
-      _this25.ctx = config.ctx;
-      _this25.legendItems = undefined;
-      _this25.columnSizes = undefined;
-      _this25.lineWidths = undefined;
-      _this25.maxHeight = undefined;
-      _this25.maxWidth = undefined;
-      _this25.top = undefined;
-      _this25.bottom = undefined;
-      _this25.left = undefined;
-      _this25.right = undefined;
-      _this25.height = undefined;
-      _this25.width = undefined;
-      _this25._margins = undefined;
-      _this25.position = undefined;
-      _this25.weight = undefined;
-      _this25.fullSize = undefined;
-      return _this25;
+      _this27 = _callSuper(this, Legend);
+      _defineProperty$1(_this27, "_added", void 0);
+      _defineProperty$1(_this27, "legendHitBoxes", void 0);
+      _defineProperty$1(_this27, "_hoveredItem", void 0);
+      _defineProperty$1(_this27, "doughnutMode", void 0);
+      _defineProperty$1(_this27, "chart", void 0);
+      _defineProperty$1(_this27, "ctx", void 0);
+      _defineProperty$1(_this27, "legendItems", void 0);
+      _defineProperty$1(_this27, "columnSizes", void 0);
+      _defineProperty$1(_this27, "lineWidths", void 0);
+      _defineProperty$1(_this27, "maxHeight", void 0);
+      _defineProperty$1(_this27, "maxWidth", void 0);
+      _defineProperty$1(_this27, "top", void 0);
+      _defineProperty$1(_this27, "bottom", void 0);
+      _defineProperty$1(_this27, "left", void 0);
+      _defineProperty$1(_this27, "right", void 0);
+      _defineProperty$1(_this27, "height", void 0);
+      _defineProperty$1(_this27, "width", void 0);
+      _defineProperty$1(_this27, "_margins", void 0);
+      _defineProperty$1(_this27, "position", void 0);
+      _defineProperty$1(_this27, "weight", void 0);
+      _defineProperty$1(_this27, "fullSize", void 0);
+      _defineProperty$1(_this27, "_labelLayout", void 0);
+      _this27._added = false;
+      _this27.legendHitBoxes = [];
+      _this27._hoveredItem = null;
+      _this27.doughnutMode = false;
+      _this27.chart = config.chart;
+      _this27.options = config.options;
+      _this27.ctx = config.ctx;
+      _this27.legendItems = undefined;
+      _this27.columnSizes = undefined;
+      _this27.lineWidths = undefined;
+      _this27.maxHeight = undefined;
+      _this27.maxWidth = undefined;
+      _this27.top = undefined;
+      _this27.bottom = undefined;
+      _this27.left = undefined;
+      _this27.right = undefined;
+      _this27.height = undefined;
+      _this27.width = undefined;
+      _this27._margins = undefined;
+      _this27.position = undefined;
+      _this27.weight = undefined;
+      _this27.fullSize = undefined;
+      _this27._labelLayout = undefined;
+      return _this27;
     }
     _inherits$1(Legend, _Element7);
     return _createClass$1(Legend, [{
@@ -13926,17 +13973,17 @@
     }, {
       key: "buildLabels",
       value: function buildLabels() {
-        var _this26 = this;
-        var labelOpts = this.options.labels || {};
+        var _this28 = this;
+        var labelOpts = this.options.labels;
         var legendItems = callback(labelOpts.generateLabels, [this.chart], this) || [];
         if (labelOpts.filter) {
           legendItems = legendItems.filter(function (item) {
-            return labelOpts.filter(item, _this26.chart.data);
+            return labelOpts.filter(item, _this28.chart.data);
           });
         }
         if (labelOpts.sort) {
           legendItems = legendItems.sort(function (a, b) {
-            return labelOpts.sort(a, b, _this26.chart.data);
+            return labelOpts.sort(a, b, _this28.chart.data);
           });
         }
         if (this.options.reverse) {
@@ -13954,62 +14001,84 @@
           return;
         }
         var labelOpts = options.labels;
-        var labelFont = toFont(labelOpts.font);
-        var fontSize = labelFont.size;
+        var font = toFont(labelOpts.font);
         var titleHeight = this._computeTitleHeight();
-        var _getBoxSize = getBoxSize(labelOpts, fontSize),
-          boxWidth = _getBoxSize.boxWidth,
-          itemHeight = _getBoxSize.itemHeight;
-        var width, height;
-        ctx.font = labelFont.string;
+        var layout = this._labelLayout = _objectSpread2(_objectSpread2({
+          font: font
+        }, getBoxSize(labelOpts, font.size)), {}, {
+          usePointStyle: labelOpts.usePointStyle,
+          pointStyleWidth: labelOpts.pointStyleWidth
+        });
+        ctx.font = font.string;
         if (this.isHorizontal()) {
-          width = this.maxWidth;
-          height = this._fitRows(titleHeight, fontSize, boxWidth, itemHeight) + 10;
+          var limit = Math.min(this.maxWidth, options.maxWidth || Infinity);
+          this.width = limit;
+          this.height = Math.min(this._fitRows(titleHeight, layout, limit) + 10, options.maxHeight || this.maxHeight);
         } else {
-          height = this.maxHeight;
-          width = this._fitCols(titleHeight, labelFont, boxWidth, itemHeight) + 10;
+          var _limit = Math.min(this.maxHeight, options.maxHeight || Infinity);
+          this.height = _limit;
+          var width = Math.max(this._fitCols(titleHeight, layout, _limit), this._computeTitleWidth()) + 10;
+          this.width = Math.min(width, options.maxWidth || this.maxWidth);
         }
-        this.width = Math.min(width, options.maxWidth || this.maxWidth);
-        this.height = Math.min(height, options.maxHeight || this.maxHeight);
       }
     }, {
       key: "_fitRows",
-      value: function _fitRows(titleHeight, fontSize, boxWidth, itemHeight) {
+      value: function _fitRows(titleHeight, layout, maxWidth) {
         var ctx = this.ctx,
-          maxWidth = this.maxWidth,
+          legendItems = this.legendItems,
           padding = this.options.labels.padding;
+        var font = layout.font,
+          boxWidth = layout.boxWidth,
+          lineItemHeight = layout.itemHeight;
+        var fontSize = font.size;
         var hitboxes = this.legendHitBoxes = [];
         var lineWidths = this.lineWidths = [0];
-        var lineHeight = itemHeight + padding;
-        var totalHeight = titleHeight;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        var row = -1;
-        var top = -lineHeight;
-        this.legendItems.forEach(function (legendItem, i) {
-          var itemWidth = boxWidth + fontSize / 2 + ctx.measureText(legendItem.text).width;
-          if (i === 0 || lineWidths[lineWidths.length - 1] + itemWidth + 2 * padding > maxWidth) {
-            totalHeight += lineHeight;
-            lineWidths[lineWidths.length - (i > 0 ? 0 : 1)] = 0;
-            top += lineHeight;
+        var row = 0;
+        var top = 0;
+        var rowHeight = 0;
+        for (var i = 0; i < legendItems.length; i++) {
+          var legendItem = legendItems[i];
+          var multiLine = isArray(legendItem.text);
+          var textWidth = multiLine ? calculateTextWidth(legendItem, ctx) : ctx.measureText(legendItem.text).width;
+          var itemWidth = boxWidth + fontSize / 2 + textWidth;
+          var itemHeight = multiLine ? calculateItemHeight(lineItemHeight, legendItem, font.lineHeight) : lineItemHeight;
+          if (i > 0 && lineWidths[lineWidths.length - 1] + itemWidth + 2 * padding > maxWidth) {
+            lineWidths.push(0);
+            top += rowHeight + padding;
+            rowHeight = 0;
             row++;
           }
+          rowHeight = Math.max(rowHeight, itemHeight);
           hitboxes[i] = {
             left: 0,
             top: top,
             row: row,
             width: itemWidth,
-            height: itemHeight
+            height: itemHeight,
+            _text: {
+              width: textWidth,
+              x: 0,
+              y: 0,
+              align: 'left'
+            },
+            _symbol: {
+              x: 0,
+              y: 0
+            }
           };
           lineWidths[lineWidths.length - 1] += itemWidth + padding;
-        });
-        return totalHeight;
+        }
+        return titleHeight + (legendItems.length ? top + rowHeight + padding : 0);
       }
     }, {
       key: "_fitCols",
-      value: function _fitCols(titleHeight, labelFont, boxWidth, _itemHeight) {
+      value: function _fitCols(titleHeight, layout, maxHeight) {
+        var font = layout.font,
+          boxWidth = layout.boxWidth,
+          lineItemHeight = layout.itemHeight;
         var ctx = this.ctx,
-          maxHeight = this.maxHeight,
           padding = this.options.labels.padding;
         var hitboxes = this.legendHitBoxes = [];
         var columnSizes = this.columnSizes = [];
@@ -14020,9 +14089,9 @@
         var left = 0;
         var col = 0;
         this.legendItems.forEach(function (legendItem, i) {
-          var _calculateItemSize = calculateItemSize(boxWidth, labelFont, ctx, legendItem, _itemHeight),
-            itemWidth = _calculateItemSize.itemWidth,
-            itemHeight = _calculateItemSize.itemHeight;
+          var textWidth = calculateTextWidth(legendItem, ctx);
+          var itemWidth = boxWidth + font.size / 2 + textWidth;
+          var itemHeight = calculateItemHeight(lineItemHeight, legendItem, font.lineHeight);
           if (i > 0 && currentColHeight + itemHeight + 2 * padding > heightLimit) {
             totalWidth += currentColWidth + padding;
             columnSizes.push({
@@ -14038,7 +14107,17 @@
             top: currentColHeight,
             col: col,
             width: itemWidth,
-            height: itemHeight
+            height: itemHeight,
+            _text: {
+              width: textWidth,
+              x: 0,
+              y: 0,
+              align: 'left'
+            },
+            _symbol: {
+              x: 0,
+              y: 0
+            }
           };
           currentColWidth = Math.max(currentColWidth, itemWidth);
           currentColHeight += itemHeight + padding;
@@ -14058,55 +14137,57 @@
         }
         var titleHeight = this._computeTitleHeight();
         var hitboxes = this.legendHitBoxes,
-          _this$options13 = this.options,
-          align = _this$options13.align,
-          padding = _this$options13.labels.padding,
-          rtl = _this$options13.rtl;
+          legendItems = this.legendItems,
+          _this$options12 = this.options,
+          align = _this$options12.align,
+          rtl = _this$options12.rtl,
+          _this$options12$label = _this$options12.labels,
+          padding = _this$options12$label.padding,
+          labelAlign = _this$options12$label.textAlign;
         var rtlHelper = getRtlAdapter(rtl, this.left, this.width);
+        var placement = {
+          layout: this._labelLayout,
+          rtlHelper: rtlHelper,
+          rtl: rtl
+        };
         if (this.isHorizontal()) {
           var row = 0;
           var left = _alignStartEnd(align, this.left + padding, this.right - this.lineWidths[row]);
-          var _iterator23 = _createForOfIteratorHelper$1(hitboxes),
-            _step23;
-          try {
-            for (_iterator23.s(); !(_step23 = _iterator23.n()).done;) {
-              var hitbox = _step23.value;
-              if (row !== hitbox.row) {
-                row = hitbox.row;
-                left = _alignStartEnd(align, this.left + padding, this.right - this.lineWidths[row]);
-              }
-              hitbox.top += this.top + titleHeight + padding;
-              hitbox.left = rtlHelper.leftForLtr(rtlHelper.x(left), hitbox.width);
-              left += hitbox.width + padding;
+          for (var i = 0; i < hitboxes.length; i++) {
+            var hitbox = hitboxes[i];
+            if (row !== hitbox.row) {
+              row = hitbox.row;
+              left = _alignStartEnd(align, this.left + padding, this.right - this.lineWidths[row]);
             }
-          } catch (err) {
-            _iterator23.e(err);
-          } finally {
-            _iterator23.f();
+            hitbox.top += this.top + titleHeight + padding;
+            placeItem(placement, hitbox, applyItemTextAlign(legendItems[i], labelAlign), left, left + hitbox.width);
+            hitbox.left = rtlHelper.leftForLtr(rtlHelper.x(left), hitbox.width);
+            left += hitbox.width + padding;
           }
         } else {
           var col = 0;
           var top = _alignStartEnd(align, this.top + titleHeight + padding, this.bottom - this.columnSizes[col].height);
-          var _iterator24 = _createForOfIteratorHelper$1(hitboxes),
-            _step24;
-          try {
-            for (_iterator24.s(); !(_step24 = _iterator24.n()).done;) {
-              var _hitbox = _step24.value;
-              if (_hitbox.col !== col) {
-                col = _hitbox.col;
-                top = _alignStartEnd(align, this.top + titleHeight + padding, this.bottom - this.columnSizes[col].height);
-              }
-              _hitbox.top = top;
-              _hitbox.left += this.left + padding;
-              _hitbox.left = rtlHelper.leftForLtr(rtlHelper.x(_hitbox.left), _hitbox.width);
-              top += _hitbox.height + padding;
+          for (var _i6 = 0; _i6 < hitboxes.length; _i6++) {
+            var _hitbox = hitboxes[_i6];
+            if (_hitbox.col !== col) {
+              col = _hitbox.col;
+              top = _alignStartEnd(align, this.top + titleHeight + padding, this.bottom - this.columnSizes[col].height);
             }
-          } catch (err) {
-            _iterator24.e(err);
-          } finally {
-            _iterator24.f();
+            _hitbox.top = top;
+            var x = _hitbox.left + this.left + padding;
+            var right = this._columnRight(x, col);
+            var textAlign = applyItemTextAlign(legendItems[_i6], labelAlign);
+            placeItem(placement, _hitbox, textAlign, x, right);
+            coverAlignedText(placement, _hitbox, textAlign, x, right);
+            top += _hitbox.height + padding;
           }
         }
+      }
+    }, {
+      key: "_columnRight",
+      value: function _columnRight(x, col) {
+        var columnSizes = this.columnSizes;
+        return col < columnSizes.length - 1 ? x + columnSizes[col].width : this.right;
       }
     }, {
       key: "isHorizontal",
@@ -14126,29 +14207,22 @@
     }, {
       key: "_draw",
       value: function _draw() {
-        var _this27 = this;
         var opts = this.options,
-          columnSizes = this.columnSizes,
-          lineWidths = this.lineWidths,
-          ctx = this.ctx;
-        var align = opts.align,
-          labelOpts = opts.labels;
+          ctx = this.ctx,
+          hitboxes = this.legendHitBoxes;
+        var _this$_labelLayout = this._labelLayout,
+          labelFont = _this$_labelLayout.font,
+          boxWidth = _this$_labelLayout.boxWidth,
+          boxHeight = _this$_labelLayout.boxHeight,
+          usePointStyle = _this$_labelLayout.usePointStyle,
+          pointStyleWidth = _this$_labelLayout.pointStyleWidth;
         var defaultColor = defaults.color;
         var rtlHelper = getRtlAdapter(opts.rtl, this.left, this.width);
-        var labelFont = toFont(labelOpts.font);
-        var padding = labelOpts.padding;
-        var fontSize = labelFont.size;
-        var halfFontSize = fontSize / 2;
-        var cursor;
         this.drawTitle();
         ctx.textAlign = rtlHelper.textAlign('left');
         ctx.textBaseline = 'middle';
         ctx.lineWidth = 0.5;
         ctx.font = labelFont.string;
-        var _getBoxSize2 = getBoxSize(labelOpts, fontSize),
-          boxWidth = _getBoxSize2.boxWidth,
-          boxHeight = _getBoxSize2.boxHeight,
-          itemHeight = _getBoxSize2.itemHeight;
         var drawLegendBox = function drawLegendBox(x, y, legendItem) {
           if (isNaN(boxWidth) || boxWidth <= 0 || isNaN(boxHeight) || boxHeight < 0) {
             return;
@@ -14162,33 +14236,29 @@
           ctx.lineWidth = lineWidth;
           ctx.strokeStyle = valueOrDefault(legendItem.strokeStyle, defaultColor);
           ctx.setLineDash(valueOrDefault(legendItem.lineDash, []));
-          if (labelOpts.usePointStyle) {
+          if (usePointStyle) {
             var drawOptions = {
               radius: boxHeight * Math.SQRT2 / 2,
               pointStyle: legendItem.pointStyle,
               rotation: legendItem.rotation,
               borderWidth: lineWidth
             };
-            var centerX = rtlHelper.xPlus(x, boxWidth / 2);
-            var centerY = y + halfFontSize;
-            drawPointLegend(ctx, drawOptions, centerX, centerY, labelOpts.pointStyleWidth && boxWidth);
+            drawPointLegend(ctx, drawOptions, x, y, pointStyleWidth && boxWidth);
           } else {
-            var yBoxTop = y + Math.max((fontSize - boxHeight) / 2, 0);
-            var xBoxLeft = rtlHelper.leftForLtr(x, boxWidth);
             var borderRadius = toTRBLCorners(legendItem.borderRadius);
             ctx.beginPath();
             if (Object.values(borderRadius).some(function (v) {
               return v !== 0;
             })) {
               addRoundedRectPath(ctx, {
-                x: xBoxLeft,
-                y: yBoxTop,
+                x: x,
+                y: y,
                 w: boxWidth,
                 h: boxHeight,
                 radius: borderRadius
               });
             } else {
-              ctx.rect(xBoxLeft, yBoxTop, boxWidth, boxHeight);
+              ctx.rect(x, y, boxWidth, boxHeight);
             }
             ctx.fill();
             if (lineWidth !== 0) {
@@ -14197,63 +14267,23 @@
           }
           ctx.restore();
         };
-        var fillText = function fillText(x, y, legendItem) {
-          renderText(ctx, legendItem.text, x, y + itemHeight / 2, labelFont, {
-            strikethrough: legendItem.hidden,
-            textAlign: rtlHelper.textAlign(legendItem.textAlign)
-          });
-        };
-        var isHorizontal = this.isHorizontal();
-        var titleHeight = this._computeTitleHeight();
-        if (isHorizontal) {
-          cursor = {
-            x: _alignStartEnd(align, this.left + padding, this.right - lineWidths[0]),
-            y: this.top + padding + titleHeight,
-            line: 0
-          };
-        } else {
-          cursor = {
-            x: this.left + padding,
-            y: _alignStartEnd(align, this.top + titleHeight + padding, this.bottom - columnSizes[0].height),
-            line: 0
-          };
-        }
         overrideTextDirection(this.ctx, opts.textDirection);
-        var lineHeight = itemHeight + padding;
         this.legendItems.forEach(function (legendItem, i) {
+          var hitbox = hitboxes[i];
+          if (!hitbox) {
+            return;
+          }
+          var symbol = hitbox._symbol,
+            text = hitbox._text;
           ctx.strokeStyle = legendItem.fontColor;
           ctx.fillStyle = legendItem.fontColor;
-          var textWidth = ctx.measureText(legendItem.text).width;
-          var textAlign = rtlHelper.textAlign(legendItem.textAlign || (legendItem.textAlign = labelOpts.textAlign));
-          var width = boxWidth + halfFontSize + textWidth;
-          var x = cursor.x;
-          var y = cursor.y;
-          rtlHelper.setWidth(_this27.width);
-          if (isHorizontal) {
-            if (i > 0 && x + width + padding > _this27.right) {
-              y = cursor.y += lineHeight;
-              cursor.line++;
-              x = cursor.x = _alignStartEnd(align, _this27.left + padding, _this27.right - lineWidths[cursor.line]);
-            }
-          } else if (i > 0 && y + lineHeight > _this27.bottom) {
-            x = cursor.x = x + columnSizes[cursor.line].width + padding;
-            cursor.line++;
-            y = cursor.y = _alignStartEnd(align, _this27.top + titleHeight + padding, _this27.bottom - columnSizes[cursor.line].height);
-          }
-          var realX = rtlHelper.x(x);
-          drawLegendBox(realX, y, legendItem);
-          x = _textX(textAlign, x + boxWidth + halfFontSize, isHorizontal ? x + width : _this27.right, opts.rtl);
-          fillText(rtlHelper.x(x), y, legendItem);
-          if (isHorizontal) {
-            cursor.x += width + padding;
-          } else if (typeof legendItem.text !== 'string') {
-            var fontLineHeight = labelFont.lineHeight;
-            cursor.y += calculateLegendItemHeight(legendItem, fontLineHeight) + padding;
-          } else {
-            cursor.y += lineHeight;
-          }
+          drawLegendBox(symbol.x, symbol.y, legendItem);
+          renderText(ctx, legendItem.text, text.x, text.y, labelFont, {
+            strikethrough: legendItem.hidden,
+            textAlign: text.align
+          });
         });
-        restoreTextDirection(this.ctx, opts.textDirection);
+        restoreTextDirection(this.ctx);
       }
     }, {
       key: "drawTitle",
@@ -14283,7 +14313,7 @@
           }, 0);
           y = topPaddingPlusHalfFontSize + _alignStartEnd(opts.align, this.top, this.bottom - maxHeight - opts.labels.padding - this._computeTitleHeight());
         }
-        var x = _alignStartEnd(position, left, left + maxWidth);
+        var x = _alignStartEnd(position, left + titlePadding.left, left + maxWidth - titlePadding.right);
         ctx.textAlign = rtlHelper.textAlign(_toLeftRightCenter(position));
         ctx.textBaseline = 'middle';
         ctx.strokeStyle = titleOpts.color;
@@ -14298,6 +14328,33 @@
         var titleFont = toFont(titleOpts.font);
         var titlePadding = toPadding(titleOpts.padding);
         return titleOpts.display ? titleFont.lineHeight + titlePadding.height : 0;
+      }
+    }, {
+      key: "_computeTitleWidth",
+      value: function _computeTitleWidth() {
+        var ctx = this.ctx,
+          title = this.options.title;
+        if (!title.display) {
+          return 0;
+        }
+        ctx.save();
+        ctx.font = toFont(title.font).string;
+        var lines = isArray(title.text) ? title.text : [title.text];
+        var width = 0;
+        var _iterator28 = _createForOfIteratorHelper$1(lines),
+          _step28;
+        try {
+          for (_iterator28.s(); !(_step28 = _iterator28.n()).done;) {
+            var line = _step28.value;
+            width = Math.max(width, ctx.measureText(line).width);
+          }
+        } catch (err) {
+          _iterator28.e(err);
+        } finally {
+          _iterator28.f();
+        }
+        ctx.restore();
+        return width + toPadding(title.padding).width;
       }
     }, {
       key: "_getLegendItemAt",
@@ -14318,7 +14375,7 @@
       key: "handleEvent",
       value: function handleEvent(e) {
         var opts = this.options;
-        if (!isListened(e.type, opts)) {
+        if (!isListened(e, opts, this.chart)) {
           return;
         }
         var hoveredItem = e.type === 'mouseout' ? null : this._getLegendItemAt(e.x, e.y);
@@ -14338,40 +14395,37 @@
       }
     }]);
   }(Element);
-  function calculateItemSize(boxWidth, labelFont, ctx, legendItem, _itemHeight) {
-    var itemWidth = calculateItemWidth(legendItem, boxWidth, labelFont, ctx);
-    var itemHeight = calculateItemHeight(_itemHeight, legendItem, labelFont.lineHeight);
-    return {
-      itemWidth: itemWidth,
-      itemHeight: itemHeight
-    };
-  }
-  function calculateItemWidth(legendItem, boxWidth, labelFont, ctx) {
+  function calculateTextWidth(legendItem, ctx) {
     var legendItemText = legendItem.text;
-    var textWidth = legendItemText && typeof legendItemText !== 'string' ? legendItemText.reduce(function (width, line) {
-      return Math.max(width, ctx.measureText(line).width);
-    }, 0) : ctx.measureText(legendItemText).width;
-    return boxWidth + labelFont.size / 2 + textWidth;
+    if (!isArray(legendItemText)) {
+      return ctx.measureText(legendItemText).width;
+    }
+    var width = 0;
+    var _iterator29 = _createForOfIteratorHelper$1(legendItemText),
+      _step29;
+    try {
+      for (_iterator29.s(); !(_step29 = _iterator29.n()).done;) {
+        var line = _step29.value;
+        width = Math.max(width, ctx.measureText(line).width);
+      }
+    } catch (err) {
+      _iterator29.e(err);
+    } finally {
+      _iterator29.f();
+    }
+    return width;
   }
   function calculateItemHeight(_itemHeight, legendItem, fontLineHeight) {
-    var itemHeight = _itemHeight;
-    if (typeof legendItem.text !== 'string') {
-      itemHeight = calculateLegendItemHeight(legendItem, fontLineHeight);
-    }
-    return itemHeight;
+    var text = legendItem.text;
+    return isArray(text) ? Math.max(_itemHeight, fontLineHeight * text.length) : _itemHeight;
   }
-  function calculateLegendItemHeight(legendItem, fontLineHeight) {
-    var labelHeight = legendItem.text ? legendItem.text.length : 0;
-    return fontLineHeight * labelHeight;
-  }
-  function isListened(type, opts) {
+  function isListened(e, opts, chart) {
+    var type = e.type;
     if ((type === 'mousemove' || type === 'mouseout') && (opts.onHover || opts.onLeave)) {
       return true;
     }
-    if (opts.onClick && (type === 'click' || type === 'mouseup')) {
-      return true;
-    }
-    return false;
+    var events = opts.events || chart.options.events;
+    return Boolean(opts.onClick) && type !== 'contextmenu' && _isClickEvent(e, events);
   }
   var plugin_legend = {
     id: 'legend',
@@ -14411,7 +14465,7 @@
       fullSize: true,
       reverse: false,
       weight: 1000,
-      onClick: function onClick(e, legendItem, legend) {
+      onClick: function onClick(_e, legendItem, legend) {
         var index = legendItem.datasetIndex;
         var ci = legend.chart;
         if (ci.isDatasetVisible(index)) {
@@ -14486,23 +14540,23 @@
   };
   var Title = /*#__PURE__*/function (_Element8) {
     function Title(config) {
-      var _this28;
+      var _this29;
       _classCallCheck$1(this, Title);
-      _this28 = _callSuper(this, Title);
-      _this28.chart = config.chart;
-      _this28.options = config.options;
-      _this28.ctx = config.ctx;
-      _this28._padding = undefined;
-      _this28.top = undefined;
-      _this28.bottom = undefined;
-      _this28.left = undefined;
-      _this28.right = undefined;
-      _this28.width = undefined;
-      _this28.height = undefined;
-      _this28.position = undefined;
-      _this28.weight = undefined;
-      _this28.fullSize = undefined;
-      return _this28;
+      _this29 = _callSuper(this, Title);
+      _this29.chart = config.chart;
+      _this29.options = config.options;
+      _this29.ctx = config.ctx;
+      _this29._padding = undefined;
+      _this29.top = undefined;
+      _this29.bottom = undefined;
+      _this29.left = undefined;
+      _this29.right = undefined;
+      _this29.width = undefined;
+      _this29.height = undefined;
+      _this29.position = undefined;
+      _this29.weight = undefined;
+      _this29.fullSize = undefined;
+      return _this29;
     }
     _inherits$1(Title, _Element8);
     return _createClass$1(Title, [{
@@ -14681,11 +14735,32 @@
       _indexable: false
     }
   };
+  function getChartArea(tooltip) {
+    return tooltip && tooltip.chart ? tooltip.chart.chartArea : undefined;
+  }
+  function getMeasurePoint(el, chartArea) {
+    var areaCenter = chartArea && el._getAreaCenter && el._getAreaCenter(chartArea);
+    return areaCenter || el.getCenterPoint();
+  }
+  function getAnchorPosition(el, chartArea) {
+    var position = el.tooltipPosition();
+    var areaCenter = chartArea && el._getAreaCenter && el._getAreaCenter(chartArea);
+    if (!areaCenter) {
+      return position;
+    }
+    var center = el.getCenterPoint();
+    var base = {
+      x: 2 * center.x - position.x,
+      y: 2 * center.y - position.y
+    };
+    return _isPointInArea(position, chartArea) && _isPointInArea(base, chartArea) ? position : areaCenter;
+  }
   var positioners = {
     average: function average(items) {
       if (!items.length) {
         return false;
       }
+      var chartArea = getChartArea(this);
       var i, len;
       var xSet = new Set();
       var y = 0;
@@ -14693,7 +14768,7 @@
       for (i = 0, len = items.length; i < len; ++i) {
         var el = items[i].element;
         if (el && el.hasValue()) {
-          var pos = el.tooltipPosition();
+          var pos = getAnchorPosition(el, chartArea);
           xSet.add(pos.x);
           y += pos.y;
           ++count;
@@ -14714,6 +14789,7 @@
       if (!items.length) {
         return false;
       }
+      var chartArea = getChartArea(this);
       var x = eventPosition.x;
       var y = eventPosition.y;
       var minDistance = Number.POSITIVE_INFINITY;
@@ -14721,7 +14797,7 @@
       for (i = 0, len = items.length; i < len; ++i) {
         var el = items[i].element;
         if (el && el.hasValue()) {
-          var center = el.getCenterPoint();
+          var center = getMeasurePoint(el, chartArea);
           var d = distanceBetweenPoints(eventPosition, center);
           if (d < minDistance) {
             minDistance = d;
@@ -14730,7 +14806,7 @@
         }
       }
       if (nearestElement) {
-        var tp = nearestElement.tooltipPosition();
+        var tp = getAnchorPosition(nearestElement, chartArea);
         x = tp.x;
         y = tp.y;
       }
@@ -15021,37 +15097,38 @@
   }
   var Tooltip = /*#__PURE__*/function (_Element9) {
     function Tooltip(config) {
-      var _this29;
+      var _this30;
       _classCallCheck$1(this, Tooltip);
-      _this29 = _callSuper(this, Tooltip);
-      _this29.opacity = 0;
-      _this29._active = [];
-      _this29._eventPosition = undefined;
-      _this29._size = undefined;
-      _this29._cachedAnimations = undefined;
-      _this29._tooltipItems = [];
-      _this29.$animations = undefined;
-      _this29.$context = undefined;
-      _this29.chart = config.chart;
-      _this29.options = config.options;
-      _this29.dataPoints = undefined;
-      _this29.title = undefined;
-      _this29.beforeBody = undefined;
-      _this29.body = undefined;
-      _this29.afterBody = undefined;
-      _this29.footer = undefined;
-      _this29.xAlign = undefined;
-      _this29.yAlign = undefined;
-      _this29.x = undefined;
-      _this29.y = undefined;
-      _this29.height = undefined;
-      _this29.width = undefined;
-      _this29.caretX = undefined;
-      _this29.caretY = undefined;
-      _this29.labelColors = undefined;
-      _this29.labelPointStyles = undefined;
-      _this29.labelTextColors = undefined;
-      return _this29;
+      _this30 = _callSuper(this, Tooltip);
+      _this30.opacity = 0;
+      _this30._active = [];
+      _this30._activeSetByCode = false;
+      _this30._eventPosition = undefined;
+      _this30._size = undefined;
+      _this30._cachedAnimations = undefined;
+      _this30._tooltipItems = [];
+      _this30.$animations = undefined;
+      _this30.$context = undefined;
+      _this30.chart = config.chart;
+      _this30.options = config.options;
+      _this30.dataPoints = undefined;
+      _this30.title = undefined;
+      _this30.beforeBody = undefined;
+      _this30.body = undefined;
+      _this30.afterBody = undefined;
+      _this30.footer = undefined;
+      _this30.xAlign = undefined;
+      _this30.yAlign = undefined;
+      _this30.x = undefined;
+      _this30.y = undefined;
+      _this30.height = undefined;
+      _this30.width = undefined;
+      _this30.caretX = undefined;
+      _this30.caretY = undefined;
+      _this30.labelColors = undefined;
+      _this30.labelPointStyles = undefined;
+      _this30.labelTextColors = undefined;
+      return _this30;
     }
     _inherits$1(Tooltip, _Element9);
     return _createClass$1(Tooltip, [{
@@ -15103,7 +15180,7 @@
     }, {
       key: "getBody",
       value: function getBody(tooltipItems, options) {
-        var _this30 = this;
+        var _this31 = this;
         var callbacks = options.callbacks;
         var bodyItems = [];
         each(tooltipItems, function (context) {
@@ -15113,9 +15190,9 @@
             after: []
           };
           var scoped = overrideCallbacks(callbacks, context);
-          pushOrConcat(bodyItem.before, splitNewlines(invokeCallbackWithFallback(scoped, 'beforeLabel', _this30, context)));
-          pushOrConcat(bodyItem.lines, invokeCallbackWithFallback(scoped, 'label', _this30, context));
-          pushOrConcat(bodyItem.after, splitNewlines(invokeCallbackWithFallback(scoped, 'afterLabel', _this30, context)));
+          pushOrConcat(bodyItem.before, splitNewlines(invokeCallbackWithFallback(scoped, 'beforeLabel', _this31, context)));
+          pushOrConcat(bodyItem.lines, invokeCallbackWithFallback(scoped, 'label', _this31, context));
+          pushOrConcat(bodyItem.after, splitNewlines(invokeCallbackWithFallback(scoped, 'afterLabel', _this31, context)));
           bodyItems.push(bodyItem);
         });
         return bodyItems;
@@ -15141,7 +15218,7 @@
     }, {
       key: "_createItems",
       value: function _createItems(options) {
-        var _this31 = this;
+        var _this32 = this;
         var active = this._active;
         var data = this.chart.data;
         var labelColors = [];
@@ -15164,9 +15241,9 @@
         }
         each(tooltipItems, function (context) {
           var scoped = overrideCallbacks(options.callbacks, context);
-          labelColors.push(invokeCallbackWithFallback(scoped, 'labelColor', _this31, context));
-          labelPointStyles.push(invokeCallbackWithFallback(scoped, 'labelPointStyle', _this31, context));
-          labelTextColors.push(invokeCallbackWithFallback(scoped, 'labelTextColor', _this31, context));
+          labelColors.push(invokeCallbackWithFallback(scoped, 'labelColor', _this32, context));
+          labelPointStyles.push(invokeCallbackWithFallback(scoped, 'labelPointStyle', _this32, context));
+          labelTextColors.push(invokeCallbackWithFallback(scoped, 'labelTextColor', _this32, context));
         });
         this.labelColors = labelColors;
         this.labelPointStyles = labelPointStyles;
@@ -15181,22 +15258,36 @@
         var active = this._active;
         var properties;
         var tooltipItems = [];
-        if (!active.length) {
+        if (active.length) {
+          tooltipItems = this._createItems(options);
+        }
+        if (!tooltipItems.length) {
+          if (active.length) {
+            this.title = [];
+            this.beforeBody = [];
+            this.body = [];
+            this.afterBody = [];
+            this.footer = [];
+            var position = positioners[options.position].call(this, active, this._eventPosition);
+            if (position !== false) {
+              this.caretX = position.x;
+              this.caretY = position.y;
+            }
+          }
           if (this.opacity !== 0) {
             properties = {
               opacity: 0
             };
           }
         } else {
-          var position = positioners[options.position].call(this, active, this._eventPosition);
-          tooltipItems = this._createItems(options);
+          var _position = positioners[options.position].call(this, active, this._eventPosition);
           this.title = this.getTitle(tooltipItems, options);
           this.beforeBody = this.getBeforeBody(tooltipItems, options);
           this.body = this.getBody(tooltipItems, options);
           this.afterBody = this.getAfterBody(tooltipItems, options);
           this.footer = this.getFooter(tooltipItems, options);
           var size = this._size = getTooltipSize(this, options);
-          var positionAndSize = Object.assign({}, position, size);
+          var positionAndSize = Object.assign({}, _position, size);
           var alignment = determineAlignment(this.chart, options, positionAndSize);
           var backgroundPoint = getBackgroundPoint(options, positionAndSize, alignment, this.chart);
           this.xAlign = alignment.xAlign;
@@ -15207,8 +15298,8 @@
             y: backgroundPoint.y,
             width: size.width,
             height: size.height,
-            caretX: position.x,
-            caretY: position.y
+            caretX: _position.x,
+            caretY: _position.y
           };
         }
         this._tooltipItems = tooltipItems;
@@ -15561,8 +15652,20 @@
           this.drawTitle(pt, ctx, options);
           this.drawBody(pt, ctx, options);
           this.drawFooter(pt, ctx, options);
-          restoreTextDirection(ctx, options.textDirection);
+          restoreTextDirection(ctx);
           ctx.restore();
+        }
+      }
+    }, {
+      key: "_dropHiddenActive",
+      value: function _dropHiddenActive() {
+        var lastActive = this._active;
+        var active = this.chart._filterActive(lastActive);
+        if (active.length !== lastActive.length) {
+          this._active = active;
+          if (this.options.enabled || this.options.external) {
+            this.update(true);
+          }
         }
       }
     }, {
@@ -15573,12 +15676,12 @@
     }, {
       key: "setActiveElements",
       value: function setActiveElements(activeElements, eventPosition) {
-        var _this32 = this;
+        var _this33 = this;
         var lastActive = this._active;
-        var active = activeElements.map(function (_ref10) {
-          var datasetIndex = _ref10.datasetIndex,
-            index = _ref10.index;
-          var meta = _this32.chart.getDatasetMeta(datasetIndex);
+        var active = activeElements.map(function (_ref14) {
+          var datasetIndex = _ref14.datasetIndex,
+            index = _ref14.index;
+          var meta = _this33.chart.getDatasetMeta(datasetIndex);
           if (!meta) {
             throw new Error('Cannot find a dataset at index ' + datasetIndex);
           }
@@ -15587,10 +15690,11 @@
             element: meta.data[index],
             index: index
           };
-        }).filter(function (_ref11) {
-          var element = _ref11.element;
+        }).filter(function (_ref15) {
+          var element = _ref15.element;
           return element;
         });
+        this._activeSetByCode = true;
         var changed = !_elementsEqual(lastActive, active);
         var positionChanged = this._positionChanged(active, eventPosition);
         if (changed || positionChanged) {
@@ -15612,7 +15716,11 @@
         var lastActive = this._active || [];
         var active = this._getActiveElements(e, lastActive, replay, inChartArea);
         var positionChanged = this._positionChanged(active, e);
-        var changed = replay || !_elementsEqual(active, lastActive) || positionChanged;
+        var elementsChanged = !_elementsEqual(active, lastActive);
+        var changed = replay || elementsChanged || positionChanged;
+        if (_pointerOwnsActive(inChartArea, replay, elementsChanged)) {
+          this._activeSetByCode = false;
+        }
         if (changed) {
           this._active = active;
           if (options.enabled || options.external) {
@@ -15628,16 +15736,12 @@
     }, {
       key: "_getActiveElements",
       value: function _getActiveElements(e, lastActive, replay, inChartArea) {
-        var _this33 = this;
         var options = this.options;
         if (e.type === 'mouseout') {
           return [];
         }
         if (!inChartArea) {
-          return lastActive.filter(function (i) {
-            var controller = _this33.chart.data.datasets[i.datasetIndex] && _this33.chart.getDatasetMeta(i.datasetIndex).controller;
-            return controller && controller.getParsed(i.index) !== undefined;
-          });
+          return this._activeSetByCode ? this.chart._filterActive(lastActive) : [];
         }
         var active = this.chart.getElementsAtEventForMode(e, options.mode, options, replay);
         if (options.reverse) {
@@ -15672,6 +15776,11 @@
     beforeUpdate: function beforeUpdate(chart, _args, options) {
       if (chart.tooltip) {
         chart.tooltip.initialize(options);
+      }
+    },
+    afterUpdate: function afterUpdate(chart) {
+      if (chart.tooltip) {
+        chart.tooltip._dropHiddenActive();
       }
     },
     reset: function reset(chart, _args, options) {
@@ -15789,24 +15898,40 @@
     Title: plugin_title,
     Tooltip: plugin_tooltip
   });
-  var addIfString = function addIfString(labels, raw, index, addedLabels) {
-    if (typeof raw === 'string') {
-      index = labels.push(raw) - 1;
-      addedLabels.unshift({
-        index: index,
-        label: raw
+  var sameLabel = function sameLabel(a, b) {
+    return a === b || isArray(a) && isArray(b) && a.length === b.length && a.every(function (line, i) {
+      return line === b[i];
+    });
+  };
+  function findLabel(labels, raw, fromEnd) {
+    if (!isArray(raw)) {
+      return fromEnd ? labels.lastIndexOf(raw) : labels.indexOf(raw);
+    }
+    if (!fromEnd) {
+      return labels.findIndex(function (label) {
+        return sameLabel(label, raw);
       });
+    }
+    var i = labels.length - 1;
+    while (i >= 0 && !sameLabel(labels[i], raw)) {
+      i--;
+    }
+    return i;
+  }
+  var addIfLabel = function addIfLabel(labels, raw, index) {
+    if (typeof raw === 'string' || isArray(raw)) {
+      index = labels.push(raw) - 1;
     } else if (isNaN(raw)) {
       index = null;
     }
     return index;
   };
-  function findOrAddLabel(labels, raw, index, addedLabels) {
-    var first = labels.indexOf(raw);
+  function findOrAddLabel(labels, raw, index) {
+    var first = findLabel(labels, raw);
     if (first === -1) {
-      return addIfString(labels, raw, index, addedLabels);
+      return addIfLabel(labels, raw, index);
     }
-    var last = labels.lastIndexOf(raw);
+    var last = findLabel(labels, raw, true);
     return first !== last ? index : first;
   }
   var validIndex = function validIndex(index, max) {
@@ -15826,42 +15951,31 @@
       _this34 = _callSuper(this, CategoryScale, [cfg]);
       _this34._startValue = undefined;
       _this34._valueRange = 0;
-      _this34._addedLabels = [];
+      _this34._labels = undefined;
       return _this34;
     }
     _inherits$1(CategoryScale, _Scale);
     return _createClass$1(CategoryScale, [{
       key: "init",
       value: function init(scaleOptions) {
-        var added = this._addedLabels;
-        if (added.length) {
-          var labels = this.getLabels();
-          var _iterator25 = _createForOfIteratorHelper$1(added),
-            _step25;
-          try {
-            for (_iterator25.s(); !(_step25 = _iterator25.n()).done;) {
-              var _step25$value = _step25.value,
-                _index3 = _step25$value.index,
-                label = _step25$value.label;
-              if (labels[_index3] === label) {
-                labels.splice(_index3, 1);
-              }
-            }
-          } catch (err) {
-            _iterator25.e(err);
-          } finally {
-            _iterator25.f();
-          }
-          this._addedLabels = [];
-        }
+        this._labels = undefined;
         _superPropGet(CategoryScale, "init", this, 3)([scaleOptions]);
+        this._labels = undefined;
+      }
+    }, {
+      key: "getLabels",
+      value: function getLabels() {
+        return this._labels || (this._labels = _superPropGet(CategoryScale, "getLabels", this, 3)([]).slice());
       }
     }, {
       key: "beforeLayout",
       value: function beforeLayout() {
         _superPropGet(CategoryScale, "beforeLayout", this, 3)([]);
-        this._userMin = this.parse(this.options.min);
-        this._userMax = this.parse(this.options.max);
+        var options = this.options;
+        this._userMin = this.parse(options.min);
+        this._userMax = this.parse(options.max);
+        this._suggestedMin = this.parse(options.suggestedMin);
+        this._suggestedMax = this.parse(options.suggestedMax);
       }
     }, {
       key: "parse",
@@ -15870,7 +15984,7 @@
           return null;
         }
         var labels = this.getLabels();
-        index = isFinite(index) && labels[index] === raw ? index : findOrAddLabel(labels, raw, valueOrDefault(index, raw), this._addedLabels);
+        index = isFinite(index) && sameLabel(labels[index], raw) ? index : findOrAddLabel(labels, raw, valueOrDefault(index, raw));
         return validIndex(index, labels.length - 1);
       }
     }, {
@@ -15959,6 +16073,10 @@
       callback: _getLabelForValue
     }
   });
+  function isWholeStepCount(lo, hi, step) {
+    var epsilon = Math.max((Math.abs(hi) + Math.abs(lo)) / step * 2 * Number.EPSILON, 1e-14);
+    return almostWhole((hi - lo) / step, epsilon);
+  }
   function generateTicks$1(generationOptions, dataRange) {
     var ticks = [];
     var MIN_SPACING = 1e-14;
@@ -15998,13 +16116,13 @@
     }
     if (bounds === 'ticks') {
       var spacingFactor = Math.pow(10, _decimalPlaces(spacing));
-      niceMin = Math.round(Math.floor(rmin / spacing) * spacing * spacingFactor) / spacingFactor;
-      niceMax = Math.round(Math.ceil(rmax / spacing) * spacing * spacingFactor) / spacingFactor;
+      niceMin = finiteOrDefault(Math.round(Math.floor(rmin / spacing) * spacing * spacingFactor) / spacingFactor, rmin);
+      niceMax = finiteOrDefault(Math.round(Math.ceil(rmax / spacing) * spacing * spacingFactor) / spacingFactor, rmax);
     } else {
       niceMin = rmin;
       niceMax = rmax;
     }
-    if (minDefined && maxDefined && step && almostWhole((max - min) / step, spacing / 1000)) {
+    if (minDefined && maxDefined && step && isWholeStepCount(min, max, step)) {
       numSpaces = Math.round(Math.min((max - min) / spacing, maxTicks));
       spacing = (max - min) / numSpaces;
       niceMin = min;
@@ -16016,14 +16134,28 @@
       spacing = (niceMax - niceMin) / numSpaces;
     } else {
       numSpaces = (niceMax - niceMin) / spacing;
-      if (almostEquals(numSpaces, Math.round(numSpaces), spacing / 1000)) {
+      if (isWholeStepCount(niceMin, niceMax, spacing)) {
         numSpaces = Math.round(numSpaces);
       } else {
         numSpaces = Math.ceil(numSpaces);
       }
     }
+    if (!isNumberFinite(numSpaces) || !isNumberFinite(spacing)) {
+      return [{
+        value: niceMin
+      }, {
+        value: niceMax
+      }];
+    }
     var decimalPlaces = Math.max(_decimalPlaces(spacing), _decimalPlaces(niceMin));
     factor = Math.pow(10, isNullOrUndef(precision) ? decimalPlaces : precision);
+    if (!isNumberFinite(Math.max(Math.abs(niceMin), Math.abs(niceMax)) * factor)) {
+      return [{
+        value: niceMin
+      }, {
+        value: niceMax
+      }];
+    }
     niceMin = Math.round(niceMin * factor) / factor;
     niceMax = Math.round(niceMax * factor) / factor;
     var j = 0;
@@ -16060,15 +16192,17 @@
         });
       }
     } else if (!maxDefined || niceMax === max) {
-      ticks.push({
-        value: niceMax
-      });
+      if (!ticks.length || ticks[ticks.length - 1].value !== niceMax) {
+        ticks.push({
+          value: niceMax
+        });
+      }
     }
     return ticks;
   }
-  function relativeLabelSize(value, minSpacing, _ref12) {
-    var horizontal = _ref12.horizontal,
-      minRotation = _ref12.minRotation;
+  function relativeLabelSize(value, minSpacing, _ref16) {
+    var horizontal = _ref16.horizontal,
+      minRotation = _ref16.minRotation;
     var rad = toRadians(minRotation);
     var ratio = (horizontal ? Math.sin(rad) : Math.cos(rad)) || 0.001;
     var length = 0.75 * minSpacing * ('' + value).length;
@@ -16093,7 +16227,7 @@
         if (isNullOrUndef(raw)) {
           return null;
         }
-        if ((typeof raw === 'number' || raw instanceof Number) && !isFinite(+raw)) {
+        if ((typeof raw === 'number' || raw instanceof Number) && !isNumberFinite(+raw)) {
           return null;
         }
         return +raw;
@@ -16140,7 +16274,10 @@
           stepSize = tickOpts.stepSize;
         var maxTicks;
         if (stepSize) {
-          maxTicks = Math.ceil(this.max / stepSize) - Math.floor(this.min / stepSize) + 1;
+          var _ref17 = this._range || this,
+            min = _ref17.min,
+            max = _ref17.max;
+          maxTicks = Math.ceil(max / stepSize) - Math.floor(min / stepSize) + 1;
           if (maxTicks > 1000) {
             console.warn("scales.".concat(this.id, ".ticks.stepSize: ").concat(stepSize, " would result generating up to ").concat(maxTicks, " ticks. Limiting to 1000."));
             maxTicks = 1000;
@@ -16288,9 +16425,9 @@
     }
     return Math.min(rangeExp, log10Floor(min));
   }
-  function generateTicks(generationOptions, _ref13) {
-    var min = _ref13.min,
-      max = _ref13.max;
+  function generateTicks(generationOptions, _ref18) {
+    var min = _ref18.min,
+      max = _ref18.max;
     min = finiteOrDefault(generationOptions.min, min);
     var ticks = [];
     var minExp = log10Floor(min);
@@ -16298,9 +16435,9 @@
     var precision = exp < 0 ? Math.pow(10, Math.abs(exp)) : 1;
     var stepSize = Math.pow(10, exp);
     var base = minExp > exp ? Math.pow(10, minExp) : 0;
-    var start = Math.round((min - base) * precision) / precision;
+    var start = Math.round((min - base) * precision);
     var offset = Math.floor((min - base) / stepSize / 10) * stepSize * 10;
-    var significand = Math.floor((start - offset) / Math.pow(10, exp));
+    var significand = Math.floor((start - Math.round(offset * precision)) / Math.round(stepSize * precision));
     var value = finiteOrDefault(generationOptions.min, Math.round((base + offset + significand * Math.pow(10, exp)) * precision) / precision);
     while (value < max) {
       ticks.push({
@@ -16432,6 +16569,11 @@
         _superPropGet(LogarithmicScale, "configure", this, 3)([]);
         this._startValue = log10(start);
         this._valueRange = log10(this.max) - log10(start);
+      }
+    }, {
+      key: "_valueToAxis",
+      value: function _valueToAxis(value) {
+        return log10(value);
       }
     }, {
       key: "getPixelForValue",
@@ -16871,9 +17013,9 @@
     }, {
       key: "drawBackground",
       value: function drawBackground() {
-        var _this$options14 = this.options,
-          backgroundColor = _this$options14.backgroundColor,
-          circular = _this$options14.grid.circular;
+        var _this$options13 = this.options,
+          backgroundColor = _this$options13.backgroundColor,
+          circular = _this$options13.grid.circular;
         if (backgroundColor) {
           var ctx = this.ctx;
           ctx.save();
@@ -17125,14 +17267,18 @@
     }
   }
   function addTick(ticks, time, timestamps) {
-    if (!timestamps) {
-      ticks[time] = true;
-    } else if (timestamps.length) {
+    var timestamp = time;
+    if (timestamps) {
+      if (!timestamps.length) {
+        return;
+      }
       var _lookup2 = _lookup(timestamps, time),
         lo = _lookup2.lo,
         hi = _lookup2.hi;
-      var timestamp = timestamps[lo] >= time ? timestamps[lo] : timestamps[hi];
-      ticks[timestamp] = true;
+      timestamp = timestamps[lo] >= time ? timestamps[lo] : timestamps[hi];
+    }
+    if (ticks[ticks.length - 1] !== timestamp) {
+      ticks.push(timestamp);
     }
   }
   function setMajorTicks(scale, ticks, map, majorUnit) {
@@ -17141,7 +17287,7 @@
     var last = ticks[ticks.length - 1].value;
     var major, index;
     for (major = first; major <= last; major = +adapter.add(major, 1, majorUnit)) {
-      index = map[major];
+      index = map.get(major);
       if (index >= 0) {
         ticks[index].major = true;
       }
@@ -17149,19 +17295,23 @@
     return ticks;
   }
   function ticksFromTimestamps(scale, values, majorUnit) {
-    var ticks = [];
-    var map = {};
     var ilen = values.length;
-    var i, value;
+    var ticks = new Array(ilen);
+    var i;
     for (i = 0; i < ilen; ++i) {
-      value = values[i];
-      map[value] = i;
-      ticks.push({
-        value: value,
+      ticks[i] = {
+        value: values[i],
         major: false
-      });
+      };
     }
-    return ilen === 0 || !majorUnit ? ticks : setMajorTicks(scale, ticks, map, majorUnit);
+    if (ilen === 0 || !majorUnit) {
+      return ticks;
+    }
+    var map = new Map();
+    for (i = 0; i < ilen; ++i) {
+      map.set(values[i], i);
+    }
+    return setMajorTicks(scale, ticks, map, majorUnit);
   }
   var TimeScale = /*#__PURE__*/function (_Scale4) {
     function TimeScale(props) {
@@ -17277,10 +17427,8 @@
         this._unit = timeOpts.unit || (tickOpts.autoSkip ? determineUnitForAutoTicks(timeOpts.minUnit, this.min, this.max, this._getLabelCapacity(min)) : determineUnitForFormatting(this, ticks.length, timeOpts.minUnit, this.min, this.max));
         this._majorUnit = !tickOpts.major.enabled || this._unit === 'year' ? undefined : determineMajorUnit(this._unit);
         this.initOffsets(timestamps);
-        if (options.reverse) {
-          ticks.reverse();
-        }
-        return ticksFromTimestamps(this, ticks, this._majorUnit);
+        var result = ticksFromTimestamps(this, ticks, this._majorUnit);
+        return options.reverse ? result.reverse() : result;
       }
     }, {
       key: "afterAutoSkip",
@@ -17333,7 +17481,7 @@
         var stepSize = valueOrDefault(options.ticks.stepSize, 1);
         var weekday = minor === 'week' ? timeOpts.isoWeekday : false;
         var hasWeekday = isNumber(weekday) || weekday === true;
-        var ticks = {};
+        var ticks = [];
         var first = min;
         var time, count;
         if (hasWeekday) {
@@ -17350,9 +17498,7 @@
         if (time === max || options.bounds === 'ticks' || count === 1) {
           addTick(ticks, time, timestamps);
         }
-        return Object.keys(ticks).sort(sorter).map(function (x) {
-          return +x;
-        });
+        return ticks;
       }
     }, {
       key: "getLabelForValue",
@@ -17393,10 +17539,11 @@
     }, {
       key: "generateTickLabels",
       value: function generateTickLabels(ticks) {
+        var formatter = this.options.ticks.callback;
         var i, ilen, tick;
         for (i = 0, ilen = ticks.length; i < ilen; ++i) {
           tick = ticks[i];
-          tick.label = this._tickFormatFunction(tick.value, i, ticks);
+          tick.label = formatter ? callback(formatter, [tick.value, i, ticks], this) : this._tickFormatFunction(tick.value, i, ticks);
         }
       }
     }, {
@@ -17507,9 +17654,9 @@
     var prevSource, nextSource, prevTarget, nextTarget;
     if (reverse) {
       if (val >= table[lo].pos && val <= table[hi].pos) {
-        var _lookupByKey2 = _lookupByKey(table, 'pos', val);
-        lo = _lookupByKey2.lo;
-        hi = _lookupByKey2.hi;
+        var _lookupByKey3 = _lookupByKey(table, 'pos', val);
+        lo = _lookupByKey3.lo;
+        hi = _lookupByKey3.hi;
       }
       var _table$lo = table[lo];
       prevSource = _table$lo.pos;
@@ -17519,9 +17666,9 @@
       nextTarget = _table$hi.time;
     } else {
       if (val >= table[lo].time && val <= table[hi].time) {
-        var _lookupByKey3 = _lookupByKey(table, 'time', val);
-        lo = _lookupByKey3.lo;
-        hi = _lookupByKey3.hi;
+        var _lookupByKey4 = _lookupByKey(table, 'time', val);
+        lo = _lookupByKey4.lo;
+        hi = _lookupByKey4.hi;
       }
       var _table$lo2 = table[lo];
       prevSource = _table$lo2.time;
@@ -17683,11 +17830,13 @@
     _filterBetween: _filterBetween,
     _getParentNode: _getParentNode,
     _getStartAndCountOfVisiblePoints: _getStartAndCountOfVisiblePoints,
+    _hasOwn: _hasOwn,
     _int16Range: _int16Range,
     _isBetween: _isBetween,
     _isClickEvent: _isClickEvent,
     _isDomSupported: _isDomSupported,
     _isPointInArea: _isPointInArea,
+    _isRadialScale: _isRadialScale,
     _limitValue: _limitValue,
     _longestText: _longestText,
     _lookup: _lookup,
@@ -17698,6 +17847,7 @@
     _normalizeAngle: _normalizeAngle,
     _parseObjectDataRadialScale: _parseObjectDataRadialScale,
     _pointInLine: _pointInLine,
+    _pointerOwnsActive: _pointerOwnsActive,
     _readValueToProps: _readValueToProps,
     _rlookupByKey: _rlookupByKey,
     _scaleRangesChanged: _scaleRangesChanged,
