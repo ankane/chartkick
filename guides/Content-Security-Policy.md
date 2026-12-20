@@ -1,6 +1,6 @@
 # Content Security Policy (CSP)
 
-Chartkick tries to make CSP as easy as possible. Currently, `unsafe-inline` styles must be enabled for charts to work. There are open issues to resolve this with some of the charting libraries.
+Chartkick tries to make CSP as easy as possible. Chartkick's helper renders a `<style nonce="...">` tag instead of an inline `style="..."` attribute on the chart container. However, if you don't use `style-src` nonces—or if your underlying charting library injects inline styles—you will still need `'unsafe-inline'` styles enabled. There are open issues to resolve this with some of the charting libraries:
 
 - [Chart.js](https://github.com/chartjs/Chart.js/issues/5208)
 - [Highcharts](https://github.com/highcharts/highcharts/issues/6173)
@@ -18,9 +18,10 @@ Rails.application.config.content_security_policy do |policy|
 end
 
 Rails.application.config.content_security_policy_nonce_generator = -> request { SecureRandom.base64(16) }
+Rails.application.config.content_security_policy_nonce_directives = %w(script-src style-src)
 ```
 
-Enable unsafe inline styles on actions that have charts
+If you don't use `style-src` nonces, or if your charting library still requires unsafe inline styles, enable `:unsafe_inline` on actions that have charts:
 
 ```ruby
 class ChartsController < ApplicationController
