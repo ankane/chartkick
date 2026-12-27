@@ -88,7 +88,16 @@ module Chartkick
         html_vars[k] = ERB::Util.html_escape(html_vars[k])
       end
 
-      html = (options.delete(:html) || %(<div id="%{id}" style="height: %{height}; width: %{width}; text-align: center; color: #999; line-height: %{height}; font-size: 14px; font-family: 'Lucida Grande', 'Lucida Sans Unicode', Verdana, Arial, Helvetica, sans-serif;">%{loading}</div>)) % html_vars
+      custom_html = options.delete(:html)
+      if custom_html
+        html = custom_html % html_vars
+      else
+        css_class = "chartkick-#{element_id.to_s.gsub(/[^a-zA-Z0-9_-]/, "-")}"
+        html = <<~HTML.chomp
+          <style#{nonce_html}>.#{css_class} { height: #{html_vars[:height]}; width: #{html_vars[:width]}; text-align: center; color: #999; line-height: #{html_vars[:height]}; font-size: 14px; font-family: 'Lucida Grande', 'Lucida Sans Unicode', Verdana, Arial, Helvetica, sans-serif; }</style>
+          <div id="#{html_vars[:id]}" class="#{css_class}">#{html_vars[:loading]}</div>
+        HTML
+      end
 
       # js vars
       js_vars = {

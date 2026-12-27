@@ -142,11 +142,28 @@ class ChartkickTest < Minitest::Test
   end
 
   def test_nonce
-    assert_match "<script nonce=\"test-123\">", line_chart(@data, nonce: "test-123")
+    output = line_chart(@data, nonce: "test-123")
+    assert_match "<script nonce=\"test-123\">", output
+    assert_match "<style nonce=\"test-123\">", output
   end
 
   def test_nonce_escaped
-    assert_match "<script nonce=\"test-123&quot;\">", line_chart(@data, nonce: "test-123\"")
+    output = line_chart(@data, nonce: "test-123\"")
+    assert_match "<script nonce=\"test-123&quot;\">", output
+    assert_match "<style nonce=\"test-123&quot;\">", output
+  end
+
+  def test_no_inline_style
+    output = line_chart(@data, id: "test-id")
+    refute_match "style=", output
+    assert_match "<style>.chartkick-test-id {", output
+    assert_match "<div id=\"test-id\" class=\"chartkick-test-id\">", output
+  end
+
+  def test_custom_html
+    output = line_chart(@data, id: "test-id", html: "<div id=\"%{id}\" class=\"custom\">%{loading}</div>")
+    assert_match "<div id=\"test-id\" class=\"custom\">Loading...</div>", output
+    refute_match "<style", output
   end
 
   def test_defer
