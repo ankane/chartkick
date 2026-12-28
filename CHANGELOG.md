@@ -1,3 +1,7 @@
+## 5.3.3 (unreleased)
+
+- Updated Chart.js to 4.6.4
+
 ## 5.3.2 (2026-12-18)
 
 - Updated Chart.js to 4.6.3
